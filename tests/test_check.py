@@ -72,7 +72,7 @@ class CheckTest(unittest.TestCase):
         pin = subprocess.check_output(git_fc + ["rev-parse", "HEAD"], text=True).strip()
         (cls.fc / "lakefile.toml").touch()
 
-        for path in ("tools/check.sh", "tools/lint.py", "tools/oma_audit.lean",
+        for path in ("tools/check.sh", "tools/run_with_timeout.py", "tools/lint.py", "tools/oma_audit.lean",
                      "data/extra.json", "data/placeholders.json"):
             shutil.copy2(ROOT / path, cls.root / path)
         catalog = json.loads((ROOT / "data/catalog.json").read_text(encoding="utf-8"))

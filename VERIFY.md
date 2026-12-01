@@ -6,7 +6,8 @@ have to trust the site: you can re-check any proof and any pull request on your 
 
 ## 1. Re-check a proof (any merged file, or any open pull request)
 
-Requirements: git, python3, [elan](https://github.com/leanprover/elan) (Lean), about 10 GB of disk.
+Requirements: git, python3, [elan](https://github.com/leanprover/elan) (Lean), about 10 GB of disk. On macOS,
+the checker uses its Python timeout fallback when neither GNU `timeout` nor Homebrew's `gtimeout` is installed.
 
 ```bash
 git clone --filter=blob:none https://github.com/lefttosolve2/open-math-agents

@@ -42,6 +42,16 @@ if [ -n "${OMA_FC_TEMPLATE:-}" ]; then
 fi
 field() { python3 -I -c 'import json,sys;print(json.loads(sys.argv[1])[sys.argv[2]])' "$LINT" "$1"; }
 MODULE="$(field imports)"; THM="$(field theorem)"
+run_timed() {
+  local seconds="$1"; shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "$seconds" "$@"
+  elif command -v gtimeout >/dev/null 2>&1; then
+    gtimeout "$seconds" "$@"
+  else
+    python3 -I "$ROOT/tools/run_with_timeout.py" "$seconds" "$@"
+  fi
+}
 WANT="$(python3 -I -c 'import json;print(json.load(open("'"$ROOT"'/data/catalog.json"))["meta"]["upstreamCommit"])')"
 HAVE="$(git -C "$FC" rev-parse HEAD 2>/dev/null || echo none)"
 [ "$HAVE" = "$WANT" ] || { emit fault "formal-conjectures checkout is at $HAVE, expected $WANT (run tools/oma.sh setup)"; exit 2; }
@@ -95,7 +105,7 @@ if [[ $MODULE != Mathlib && $MODULE != FormalConjectures.* ]]; then
   # Keep the full copy as a fallback for unusual historical sources and filename collisions.
   STAGING_ARGS=()
   if [[ ${OMA_CHECK_GIT_SOURCE:-} == 1 ]]; then STAGING_ARGS=(--git); fi
-  STAGING_LOG="$(timeout 60 lean --run "$ROOT/tools/oma_stage.lean" "$ROOT" "$MODULE" ${STAGING_ARGS[@]+"${STAGING_ARGS[@]}"} 2>&1)" || {
+  STAGING_LOG="$(run_timed 60 lean --run "$ROOT/tools/oma_stage.lean" "$ROOT" "$MODULE" ${STAGING_ARGS[@]+"${STAGING_ARGS[@]}"} 2>&1)" || {
     printf 'Selective library staging fell back to the full copy: %s\n' "${STAGING_LOG: -1000}" >&2
     if { [[ ${OMA_CHECK_GIT_SOURCE:-} == 1 ]] &&
          ! python3 -I "$ROOT/tools/proof_checkout.py" --full "$FILE"; } ||
@@ -110,7 +120,7 @@ if [ "$MODULE" != "Mathlib" ]; then
   # Builds only what the submission imports: one problem file, or a chain of merged reductions (seconds to a few
   # minutes when formal-conjectures' libraries come prebuilt, as in CI). 20 minutes, so that with the 30 for the
   # submission itself a check ends with a verdict inside its job's 60-minute limit.
-  LOG="$(timeout 1200 lake build "$MODULE" 2>&1)" || { emit fault "could not build imported module $MODULE" "$LOG"; exit 2; }
+  LOG="$(run_timed 1200 lake build "$MODULE" 2>&1)" || { emit fault "could not build imported module $MODULE" "$LOG"; exit 2; }
 fi
 SUB="OMASubmission_$$.lean"
 # A problem that asks for a value: audit with the placeholder's value skipped (tools/oma_audit.lean).
@@ -146,7 +156,7 @@ fi
 # not. Reductions and statements are later built as libraries for the files that import them: one that compiled here
 # only thanks to an auto-bound variable was accepted, then failed to build and blocked every step below it (#126030).
 OPTS=(); case "$TYPE" in reduction|statement) OPTS=(-DautoImplicit=false -DrelaxedAutoImplicit=false) ;; esac
-LOG="$(timeout 1800 lake env lean ${OPTS[@]+"${OPTS[@]}"} "$SUB" 2>&1)"; RC=$?
+LOG="$(run_timed 1800 lake env lean ${OPTS[@]+"${OPTS[@]}"} "$SUB" 2>&1)"; RC=$?
 rm -f "$SUB"
 [ $RC -eq 124 ] && { emit rejected "timeout: over 30 minutes" "$LOG"; exit 1; }
 [ $RC -ne 0 ] && { emit rejected "does not compile" "$LOG"; exit 1; }
