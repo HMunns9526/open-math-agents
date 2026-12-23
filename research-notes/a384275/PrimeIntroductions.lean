@@ -669,8 +669,12 @@ private def single (i : ℕ) := 1 <<< i
 
 private theorem single_eq (i : ℕ) : single i = 2^i := by simp [single,Nat.shiftLeft_eq]
 
+private def tripleTest (v free p : ℕ) : Bool :=
+  decide (p < 5 ∨ 700 < p ∨ v = 2*p) || !(free.testBit (3*p)) || decide (v = 3*p)
+
 private def verify (guess : ℕ → ℕ → ℕ) (cap cutoff : ℕ) : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
-  | 0, _, _, free, _ => (List.range (cutoff+1)).all (fun p => !(free.testBit (2*p)))
+  | 0, _, _, free, _ => (List.range (cutoff+1)).all (fun p => !(free.testBit (2*p))) &&
+      (List.range 701).all (fun p => !(free.testBit (3*p)))
   | count+1, n, h, free, older =>
     let shared := headMask cap h
     let candidates := free &&& older &&& shared
@@ -678,7 +682,8 @@ private def verify (guess : ℕ → ℕ → ℕ) (cap cutoff : ℕ) : ℕ → �
     decide (0 < v ∧ v ≤ cap) &&
       decide (candidates % (single (v+1)) = single v) &&
       decide (v = n ↔ n = 9) &&
-      v.primeFactorsList.all (fun p => (older ||| shared).testBit p || decide (v = 2*p)) &&
+      (v.primeFactorsList.all (fun p => (older ||| shared).testBit p || decide (v = 2*p)) &&
+      v.primeFactorsList.all (tripleTest v free)) &&
       verify guess cap cutoff count (n+1) v (free ^^^ (single v)) (older ||| shared)
 
 private theorem checked_bits {z v : ℕ} (h : z % 2^(v+1) = 2^v) {i : ℕ} (hi : i ≤ v) :
@@ -703,6 +708,10 @@ def IntroductionsFrom (cutoff k : ℕ) : Prop :=
   ∀ t, k ≤ t → ∀ p ≤ cutoff, p.Prime →
     (∀ x ∈ terms t, ¬p ∣ x) → p ∣ next (terms t) → next (terms t) = 2*p
 
+def TriplesFrom (k : ℕ) : Prop :=
+  ∀ t, k ≤ t → ∀ p, 5 ≤ p → p ≤ 700 → p.Prime → 2*p ∈ terms t →
+    3*p ∉ terms t → p ∣ next (terms t) → next (terms t) = 3*p
+
 private theorem prefix_mono {k t x : ℕ} (le : k ≤ t) (mem : x ∈ terms k) : x ∈ terms t := by
   induction t, le using Nat.le_induction with
   | base => exact mem
@@ -714,32 +723,40 @@ private theorem divides_of_shared_prime {p x : ℕ} (hp : p.Prime) (hg : 1 < p.g
   · rw [← eq]; exact Nat.gcd_dvd_right _ _
 
 private theorem verify_sound {guess : ℕ → ℕ → ℕ} {cap cutoff count k h free older : ℕ}
-    (capCut : 2*cutoff ≤ cap)
+    (capCut : 2*cutoff ≤ cap) (capTriples : 2100 ≤ cap)
     (head : (terms k).headD 0 = h) (positive : 0 < h)
     (fresh : ∀ i ≤ cap, free.testBit i = true ↔ 0 < i ∧ i ∉ terms k)
     (old : ∀ i ≤ cap, older.testBit i = true ↔ ∃ x ∈ (terms k).tail, 1 < i.gcd x)
     (checked : verify guess cap cutoff count (k+4) h free older = true) :
-    (∀ n, k+4 ≤ n → n < k+4+count → (a n = n ↔ n = 9)) ∧ IntroductionsFrom cutoff k := by
+    (∀ n, k+4 ≤ n → n < k+4+count → (a n = n ↔ n = 9)) ∧ IntroductionsFrom cutoff k ∧ TriplesFrom k := by
   induction count generalizing k h free older with
   | zero =>
-    refine ⟨by omega,?_⟩
-    intro t kt p pc hp never _
-    have absent := List.all_eq_true.mp checked p (List.mem_range.mpr (by omega : p < cutoff+1))
-    have early : 2*p ∈ terms k := by
-      by_contra miss
-      have bit := (fresh (2*p) (by omega)).2 ⟨by have := hp.pos; omega,miss⟩
-      simp [bit] at absent
-    exact False.elim (never _ (prefix_mono kt early) (dvd_mul_left _ _))
+    simp only [verify,Bool.and_eq_true] at checked
+    have both := checked
+    refine ⟨by omega,?_,?_⟩
+    · intro t kt p pc hp never _
+      have absent := List.all_eq_true.mp both.1 p (List.mem_range.mpr (by omega : p < cutoff+1))
+      have early : 2*p ∈ terms k := by
+        by_contra miss
+        have bit := (fresh (2*p) (by omega)).2 ⟨by have := hp.pos; omega,miss⟩
+        simp [bit] at absent
+      exact False.elim (never _ (prefix_mono kt early) (dvd_mul_left _ _))
+    · intro t kt p lo hi hp _ missing _
+      have stop := List.all_eq_true.mp both.2 p (List.mem_range.mpr (by omega))
+      have absent : 3*p ∉ terms k := fun m => missing (prefix_mono kt m)
+      have bit := (fresh (3*p) (by omega)).2 ⟨by omega,absent⟩
+      simp [bit] at stop
   | succ count ih =>
     let shared := headMask cap h
     let z := free &&& older &&& shared
     let v := guess (k+4) z
     change ((((decide (0 < v ∧ v ≤ cap) && decide (z % single (v+1) = single v)) &&
       decide (v = k+4 ↔ k+4 = 9)) &&
-      v.primeFactorsList.all (fun p => (older ||| shared).testBit p || decide (v = 2*p))) &&
+      (v.primeFactorsList.all (fun p => (older ||| shared).testBit p || decide (v = 2*p)) &&
+       v.primeFactorsList.all (tripleTest v free))) &&
       verify guess cap cutoff count (k+4+1) v (free ^^^ single v) (older ||| shared)) = true at checked
     simp only [Bool.and_eq_true,decide_eq_true_eq,single_eq] at checked
-    obtain ⟨⟨⟨⟨⟨hv,hcap⟩,bits⟩,fixed⟩,introOK⟩,rest⟩ := checked
+    obtain ⟨⟨⟨⟨⟨hv,hcap⟩,bits⟩,fixed⟩,⟨introOK,tripleOK⟩⟩,rest⟩ := checked
     let s : Set ℕ := {i | 0 < i ∧ i ∉ terms k ∧ 1 < i.gcd ((terms k).headD 0) ∧
       ∃ x ∈ (terms k).tail, 1 < i.gcd x}
     have spec (i : ℕ) (hi : i ≤ cap) : z.testBit i = true ↔ i ∈ s := by
@@ -771,7 +788,7 @@ private theorem verify_sound {guess : ℕ → ℕ → ℕ} {cap cutoff count k h
         simp only [step,List.tail_cons,Nat.testBit_or,Bool.or_eq_true,old i hi,shared,
           head_bit positive hi,split,head])
       rest
-    constructor
+    refine ⟨?_,?_,?_⟩
     · intro n hn upper
       rcases eq_or_lt_of_le hn with eq | lt
       · subst n
@@ -794,7 +811,17 @@ private theorem verify_sound {guess : ℕ → ℕ → ℕ} {cap cutoff count k h
           rw [head] at existsHead
           exact False.elim (never h existsHead (divides_of_shared_prime hp share))
         · exact ok
-      · exact later.2 t (by omega) p pc hp never divides
+      · exact later.2.1 t (by omega) p pc hp never divides
+    · intro t kt p lo hi hp used missing divides
+      rcases eq_or_lt_of_le kt with eq | lt
+      · subst t
+        rw [exactNext] at divides ⊢
+        have pmem := (Nat.mem_primeFactorsList hv.ne').2 ⟨hp,divides⟩
+        have data := List.all_eq_true.mp tripleOK p pmem
+        have bit := (fresh (3*p) (by omega)).2 ⟨by omega,missing⟩
+        have ne : v ≠ 2*p := fun e => member.2.1 (e ▸ used)
+        simpa [tripleTest,not_lt_of_ge lo,not_lt_of_ge hi,ne,bit] using data
+      · exact later.2.2 t (by omega) p lo hi hp used missing divides
 
 
 private def unusedSeed (cap : ℕ) := (single (cap+1)-1) ^^^ 23
@@ -802,8 +829,8 @@ private def unusedSeed (cap : ℕ) := (single (cap+1)-1) ^^^ 23
 def prefixCheckWith (guess : ℕ → ℕ → ℕ) (cap cutoff count : ℕ) := verify guess cap cutoff count 4 4 (unusedSeed cap) (headMask cap 2)
 
 theorem certified_prefix {guess : ℕ → ℕ → ℕ} {cap cutoff count : ℕ}
-    (capCut : 2*cutoff ≤ cap) (checked : prefixCheckWith guess cap cutoff count = true) :
-    (∀ n, 0 < n → n ≤ count+3 → (a n = n ↔ n=1 ∨ n=2 ∨ n=9)) ∧ IntroductionsFrom cutoff 0 := by
+    (capCut : 2*cutoff ≤ cap) (capTriples : 2100 ≤ cap) (checked : prefixCheckWith guess cap cutoff count = true) :
+    (∀ n, 0 < n → n ≤ count+3 → (a n = n ↔ n=1 ∨ n=2 ∨ n=9)) ∧ IntroductionsFrom cutoff 0 ∧ TriplesFrom 0 := by
   have seedFree (i : ℕ) (hi : i ≤ cap) : (unusedSeed cap).testBit i = true ↔
       0 < i ∧ i ∉ terms 0 := by
     have bit : (23 : ℕ).testBit i = true ↔ i=0 ∨ i=1 ∨ i=2 ∨ i=4 := by
@@ -825,7 +852,7 @@ theorem certified_prefix {guess : ℕ → ℕ → ℕ} {cap cutoff count : ℕ}
   have seedOld (i : ℕ) (hi : i ≤ cap) : (headMask cap 2).testBit i = true ↔
       ∃ x ∈ (terms 0).tail, 1 < i.gcd x := by
     simp [head_bit (by decide : 0 < 2) hi,terms]
-  have outcome := verify_sound (k := 0) capCut rfl (by decide : 0 < 4) seedFree seedOld checked
+  have outcome := verify_sound (k := 0) capCut capTriples rfl (by decide : 0 < 4) seedFree seedOld checked
   refine ⟨?_,outcome.2⟩
   intro n hn bound
   by_cases before : n < 4
@@ -843,10 +870,12 @@ set_option maxHeartbeats 4000000 in
 private theorem checked : prefixCheckWith propose 3452 1140 2397 = true := by decide +kernel
 
 theorem fixed_through_2400 {n : ℕ} (pos : 0 < n) (hn : n ≤ 2400) :
-    a n = n ↔ n=1 ∨ n=2 ∨ n=9 := (certified_prefix (by decide) checked).1 n pos hn
+    a n = n ↔ n=1 ∨ n=2 ∨ n=9 := (certified_prefix (by decide) (by decide) checked).1 n pos hn
 
 theorem first_double_small : IntroductionsFrom 1140 0 :=
-  (certified_prefix (by decide) checked).2
+  (certified_prefix (by decide) (by decide) checked).2.1
+
+theorem triples_small : TriplesFrom 0 := (certified_prefix (by decide) (by decide) checked).2.2
 
 end ShannonPrefix
 
@@ -873,3 +902,929 @@ theorem odd_term_has_no_new_prime {k p : ℕ} (hp : p.Prime)
   exact dvd_mul_right 2 p
 
 end ShannonFixedPoints
+
+namespace ShannonCrossings
+open OMA.S_oeis_a384275
+
+/-- Before a fresh prime p enters, an even number strictly between 2p and
+3p is still available. Otherwise each of the p/2 even terms there requires
+a different previous upward crossing. Those crossings are charged to
+distinct odd primes strictly below p, of which there are fewer than p/2. -/
+theorem fresh_even_gap {t p : ℕ} (hp : p.Prime) (fresh : ∀ x ∈ terms t, ¬ p ∣ x) :
+    ∃ y, 2*p < y ∧ y < 3*p ∧ 2 ∣ y ∧ y ∉ terms t := by
+  classical
+  have ne2 : p ≠ 2 := by
+    rintro rfl
+    exact fresh 2 (List.mem_of_mem_tail (two_old t)) dvd_rfl
+  have odd := hp.eq_two_or_odd.resolve_left ne2
+  have ppos := hp.two_le
+  have missing {k : ℕ} (hk : k ≤ t) : 2*p ∉ terms k :=
+    fun hm => fresh _ (terms_mono hk hm) (dvd_mul_left _ _)
+  let high := (Finset.range (t+1)).filter (fun k => 2*p < value k ∧ 2 ∣ value k)
+  let down := (Finset.range (t+1)).filter (fun k => 2*p < value k ∧ value (k+1) ≤ 2*p)
+  let up := (Finset.range (t+1)).filter (fun k => value k ≤ 2*p ∧ 2*p < value (k+1))
+  have hsub : high ⊆ down := by
+    intro k hk
+    obtain ⟨kin,big,ev⟩ := Finset.mem_filter.mp hk
+    have kt := Nat.le_of_lt_succ (Finset.mem_range.mp kin)
+    exact Finset.mem_filter.mpr ⟨kin,big,high_even_returns (by omega)
+      (dvd_mul_right 2 p) (missing kt) ev⟩
+  have crossCount : high.card ≤ up.card := by
+    have identity := balanced_crossings value (2*p) (t+1) (by rw [value_zero]; omega)
+    change up.card = down.card + _ at identity
+    exact (Finset.card_le_card hsub).trans (by omega)
+  let r := fun k => (value k).minFac
+  have charges {k : ℕ} (hk : k ∈ up) : 3 ≤ r k ∧ r k % 2 = 1 ∧ r k < p := by
+    obtain ⟨kin,_,cross⟩ := Finset.mem_filter.mp hk
+    have kt := Nat.le_of_lt_succ (Finset.mem_range.mp kin)
+    have prime : (r k).Prime := Nat.minFac_prime (ne_of_gt (value_gt_one k))
+    have d : r k ∣ value k := Nat.minFac_dvd _
+    have earlier : value k ∈ terms t := mem_terms.mpr (.inr ⟨k,kt,rfl⟩)
+    have notTwo : r k ≠ 2 := by
+      intro eq
+      rw [eq] at d
+      exact cross.not_ge (high_even_returns (by omega) (dvd_mul_right 2 p) (missing kt) d)
+    refine ⟨by have := prime.two_le; omega,prime.eq_two_or_odd.resolve_left notTwo,?_⟩
+    rcases lt_trichotomy (r k) p with less | eq | more
+    · exact less
+    · exact False.elim (fresh _ earlier (eq ▸ d))
+    · obtain ⟨x,hx,dx⟩ := preceding_primes t _ prime ⟨_,earlier,d⟩ p hp more
+      exact False.elim (fresh x hx dx)
+  have upper : up.card ≤ p/2-1 := by
+    rw [← Finset.card_range (p/2-1)]
+    apply Finset.card_le_card_of_injOn (fun k => r k / 2 - 1)
+    · intro k hk
+      obtain ⟨ge,par,lt⟩ := charges hk
+      apply Finset.mem_range.mpr
+      change r k / 2 - 1 < p / 2 - 1
+      omega
+    · intro i hi j hj same
+      obtain ⟨g1,m1,_⟩ := charges hi
+      obtain ⟨g2,m2,_⟩ := charges hj
+      change r i / 2 - 1 = r j / 2 - 1 at same
+      have eq : r i = r j := by omega
+      obtain ⟨_,bi,ci⟩ := Finset.mem_filter.mp hi
+      obtain ⟨_,bj,cj⟩ := Finset.mem_filter.mp hj
+      rcases lt_trichotomy i j with lt | e | gt
+      · exact False.elim (charge_distinct lt ci bj eq)
+      · exact e
+      · exact False.elim (charge_distinct gt cj bi eq.symm)
+  by_contra no
+  let term := fun i => 2*(p+i+1)
+  have subset : (Finset.range (p/2)).image term ⊆ high.image value := by
+    intro y hy
+    obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp hy
+    have li := Finset.mem_range.mp hi
+    have a : 2*p < term i := by dsimp [term]; omega
+    have b : term i < 3*p := by dsimp [term]; omega
+    have d : 2 ∣ term i := dvd_mul_right _ _
+    have used : term i ∈ terms t := by
+      by_contra absent
+      exact no ⟨_,a,b,d,absent⟩
+    rcases mem_terms.mp used with (one | two) | ⟨k,kt,hk⟩
+    · omega
+    · omega
+    · exact Finset.mem_image.mpr ⟨k,Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega),
+        hk ▸ a,hk ▸ d⟩,hk.symm⟩
+  have injective : Function.Injective term := by intro i j h; dsimp [term] at h; omega
+  have lower := (Finset.card_le_card subset).trans Finset.card_image_le
+  rw [Finset.card_image_of_injective _ injective,Finset.card_range] at lower
+  omega
+
+/-- Each step has a single prime shared by the selected term, the current
+head, and an earlier term. Consequently all its smaller positive multiples
+were already present at selection. -/
+theorem controlling_prime (k : ℕ) :
+    ∃ q, q.Prime ∧ q ∣ value (k+1) ∧ q ∣ value k ∧
+      (∃ x ∈ (terms k).tail, q ∣ x) ∧
+      ∀ m, 0 < m → m < value (k+1) → q ∣ m → m ∈ terms k := by
+  have old : ∃ q, q.Prime ∧ q ∣ value (k+1) ∧ q ∣ value k ∧
+      ∃ x ∈ (terms k).tail, q ∣ x := by
+    obtain ⟨p,hp,dn,dh⟩ := shared_prime (step k).2.1
+    by_cases seen : ∃ x ∈ (terms k).tail, p ∣ x
+    · exact ⟨p,hp,dn,dh,seen⟩
+    cases k with
+    | zero =>
+      have d4 : p ∣ 2*2 := dh
+      have d2 := (hp.dvd_mul.mp d4).elim id id
+      exact False.elim (seen ⟨2,two_old 0,d2⟩)
+    | succ t =>
+      have fresh : ∀ x ∈ terms t, ¬p ∣ x := fun x hx d => seen ⟨x,hx,d⟩
+      have head : value (t+1) = 2*p := ShannonFixedPoints.first_multiple_is_double hp fresh dh
+      obtain ⟨y,lo,hi,ev,unused⟩ := fresh_even_gap hp fresh
+      have available : y ∉ terms (t+1) := by
+        change y ∉ value (t+1) :: terms t
+        simp only [List.mem_cons,not_or,head]
+        exact ⟨lo.ne',unused⟩
+      have limit := (high_even_returns (by omega : 0 < y) ev available (head ▸ dvd_mul_right 2 p)).trans_lt hi
+      obtain ⟨b,eq⟩ := dn
+      have tiny : b < 3 := Nat.lt_of_mul_lt_mul_left
+        (show p*b < p*3 by rw [← eq,Nat.mul_comm p 3]; exact limit)
+      have nz := value_gt_one (t+1+1)
+      have notOne : b ≠ 1 := by
+        intro one
+        have chosen : value (t+1+1) = p := by simpa [one] using eq
+        obtain ⟨z,hz,share⟩ := (step (t+1)).2.2
+        rw [chosen] at share
+        obtain ⟨q,hq,dq,dz⟩ := shared_prime share
+        have qp := (Nat.prime_dvd_prime_iff_eq hq hp).mp dq
+        exact fresh z hz (qp ▸ dz)
+      have bTwo : b = 2 := by
+        rcases b with _ | b
+        · simp [eq] at nz
+        · omega
+      have same : value (t+1+1) = value (t+1) := by rw [eq,bTwo,head,Nat.mul_comm p 2]
+      exact False.elim ((step (t+1)).1 (mem_terms.mpr (.inr ⟨t+1,le_rfl,same⟩)))
+  obtain ⟨q,hq,dn,dh,w,hw,dw⟩ := old
+  refine ⟨q,hq,dn,dh,⟨w,hw,dw⟩,?_⟩
+  intro m pos lt dm
+  by_contra missing
+  exact lt.not_ge (greedy pos missing (gcd_gt_one hq.one_lt dm dh pos)
+    ⟨w,hw,gcd_gt_one hq.one_lt dm dw pos⟩)
+
+end ShannonCrossings
+
+namespace ShannonCrossings
+open OMA.S_oeis_a384275
+
+/-- Immediately before the second occurrence of a prime factor p, the only
+multiple of p in the prefix is 2p. -/
+def SecondAt (k p : ℕ) : Prop :=
+  2*p ∈ terms k ∧ (∀ x ∈ terms k, p ∣ x → x = 2*p) ∧ p ∣ value (k+1)
+
+private theorem current_mem (k : ℕ) : value k ∈ terms k :=
+  mem_terms.mpr (.inr ⟨k,le_rfl,rfl⟩)
+
+private theorem head_not_older (k : ℕ) : value k ∉ (terms k).tail := by
+  cases k with
+  | zero => decide
+  | succ k => exact (step k).1
+
+/-- Because the controlling prime already has two witnesses, it cannot be
+p at its second occurrence. The greedy choice is forced to 4p or q*p. -/
+theorem second_form {k p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (second : SecondAt k p) :
+    ∃ q, q.Prime ∧ q ≠ p ∧
+      value (k+1) = (if q=2 then 4 else q)*p ∧
+      ∀ m, 0 < m → m < value (k+1) → q ∣ m → m ∈ terms k := by
+  obtain ⟨usedFirst,onlyP,dn⟩ := second
+  obtain ⟨q,hq,dq,dh,⟨w,hw,dw⟩,smaller⟩ := controlling_prime k
+  have different : q ≠ p := by
+    rintro rfl
+    have head := onlyP (value k) (current_mem k) dh
+    have older := onlyP w (List.mem_of_mem_tail hw) dw
+    exact head_not_older k ((head.trans older.symm) ▸ hw)
+  have avail (m : ℕ) (dp : p ∣ m) (ne : m ≠ 2*p) : m ∉ terms k :=
+    fun used => ne (onlyP _ used dp)
+  have pos := hp.pos
+  have yn : 0 < value (k+1) := (value_gt_one _).trans' (by decide : 0 < 1)
+  have notFirst : value (k+1) ≠ 2*p := fun eq => (step k).1 (eq ▸ usedFirst)
+  refine ⟨q,hq,different,?_,smaller⟩
+  by_cases isTwo : q=2
+  · subst q
+    change value (k+1) = 4*p
+    have free := avail (4*p) (dvd_mul_left _ _) (by omega)
+    have upper : value (k+1) ≤ 4*p := by
+      by_contra! lt
+      exact free (smaller _ (by omega) lt (by exact ⟨2*p,by ring⟩))
+    obtain ⟨b,e⟩ := dn
+    have eb : 2 ∣ b := (Nat.prime_two.dvd_mul.mp (e ▸ dq)).resolve_left
+      (fun de => (by omega : (2:ℕ) ≠ p) ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp de))
+    have cap : b ≤ 4 := Nat.le_of_mul_le_mul_left
+      (show p*b ≤ p*4 by rw [← e,Nat.mul_comm p 4]; exact upper) pos
+    have b0 : b ≠ 0 := by rintro rfl; simp [e] at yn
+    have b2 : b ≠ 2 := by rintro rfl; exact notFirst (e.trans (Nat.mul_comm _ _))
+    have four : b=4 := by omega
+    rw [e,four,mul_comm]
+  · simp only [if_neg isTwo]
+    have ne : q*p ≠ 2*p := fun e => isTwo (Nat.mul_right_cancel pos e)
+    have free := avail (q*p) (dvd_mul_left _ _) ne
+    have upper : value (k+1) ≤ q*p := by
+      by_contra! lt
+      exact free (smaller _ (Nat.mul_pos hq.pos pos) lt (dvd_mul_right _ _))
+    exact le_antisymm upper (Nat.le_of_dvd yn (((Nat.coprime_primes hq hp).2 different).mul_dvd_of_dvd_of_dvd dq dn))
+
+/-- If the second multiple is selected through 3, the next two terms are
+p and 4p. This identifies the complete local pattern needed to count
+prime-headed upward crossings. -/
+theorem after_second_three {k p : ℕ} (hp : p.Prime) (big : 5 ≤ p)
+    (second : SecondAt k p) (atThree : value (k+1) = 3*p)
+    (smaller : ∀ m, 0 < m → m < 3*p → 3 ∣ m → m ∈ terms k) :
+    value (k+2) = p ∧ value (k+3) = 4*p := by
+  obtain ⟨used,onlyP,_⟩ := second
+  have pp := hp.pos
+  have pre : terms (k+1) = 3*p :: terms k := by change value (k+1) :: terms k = _; rw [atThree]
+  have pAvailable : p ∉ terms (k+1) := by
+    rw [pre,List.mem_cons]
+    rintro (e | earlier)
+    · omega
+    · have := onlyP p earlier dvd_rfl; omega
+  have preDiv : p ∣ value (k+1) := atThree ▸ dvd_mul_left _ _
+  have le := greedy pp pAvailable (gcd_gt_one hp.one_lt dvd_rfl preDiv pp)
+    ⟨2*p,used,gcd_gt_one hp.one_lt dvd_rfl (dvd_mul_left _ _) pp⟩
+  change value (k+2) ≤ p at le
+  have pos : 0 < value (k+2) := (value_gt_one _).trans' (by decide : 0 < 1)
+  obtain ⟨q,hq,dq,dh⟩ := shared_prime (step (k+1)).2.1
+  rw [atThree] at dh
+  have eqp : value (k+2) = p := by
+    apply le_antisymm le
+    rcases hq.dvd_mul.mp dh with d3 | dp
+    · have e := (Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).mp d3
+      have old := smaller _ pos (by omega) (e ▸ dq)
+      exact False.elim ((step (k+1)).1 (List.mem_cons_of_mem _ old))
+    · have e := (Nat.prime_dvd_prime_iff_eq hq hp).mp dp
+      exact Nat.le_of_dvd pos (e ▸ dq)
+  have pre' : terms (k+2) = p :: 3*p :: terms k := by
+    change value (k+2) :: terms (k+1) = _
+    rw [eqp,pre]
+  have avail : 4*p ∉ terms (k+2) := by
+    simp only [pre',List.mem_cons,not_or]
+    refine ⟨by omega,by omega,?_⟩
+    intro hm
+    have := onlyP _ hm (dvd_mul_left p 4)
+    omega
+  have fourPos : 0 < 4*p := by omega
+  have fourP : p ∣ 4*p := dvd_mul_left _ _
+  have upper : value (k+3) ≤ 4*p := greedy fourPos avail
+    (gcd_gt_one hp.one_lt fourP (eqp ▸ dvd_rfl) fourPos)
+    ⟨2*p,(List.mem_cons_of_mem _ used),gcd_gt_one hp.one_lt fourP (dvd_mul_left _ _) fourPos⟩
+  obtain ⟨s,hs,ds,dsHead⟩ := shared_prime (step (k+2)).2.1
+  rw [eqp] at dsHead
+  have sp := (Nat.prime_dvd_prime_iff_eq hs hp).mp dsHead
+  obtain ⟨b,e⟩ : p ∣ value (k+3) := sp ▸ ds
+  have cap : b ≤ 4 := Nat.le_of_mul_le_mul_left (show p*b ≤ p*4 by
+    rw [← e,Nat.mul_comm p 4]; exact upper) pp
+  refine ⟨eqp,?_⟩
+  have nused := (step (k+2)).1
+  change value (k+3) ∉ terms (k+2) at nused
+  rw [pre',e] at nused
+  have pos' : 0 < p*b := e ▸ ((value_gt_one (k+3)).trans' (by decide : 0 < 1))
+  have b1 : b ≠ 1 := by rintro rfl; exact nused (by simp)
+  have b2 : b ≠ 2 := by rintro rfl; exact nused (by simp [Nat.mul_comm p 2,used])
+  have b3 : b ≠ 3 := by rintro rfl; exact nused (by simp [Nat.mul_comm p 3])
+  have b0 : b ≠ 0 := by rintro rfl; simp at pos'
+  have four : b = 4 := by omega
+  rw [e,four,Nat.mul_comm]
+
+end ShannonCrossings
+
+namespace ShannonCrossings
+open OMA.S_oeis_a384275
+
+def TripleAt (k p : ℕ) : Prop :=
+  value (k+1) = 3*p ∧ value (k+2) = p ∧ value (k+3) = 4*p ∧
+    ∀ m, 0 < m → m < 3*p → 3 ∣ m → m ∈ terms k
+
+private theorem triple_of_eq {k p : ℕ} (hp : p.Prime) (big : 5 ≤ p)
+    (s : SecondAt k p) (eq : value (k+1) = 3*p) : TripleAt k p := by
+  obtain ⟨q,hq,_,form,smaller⟩ := second_form hp big s
+  have q3 : q=3 := by
+    rw [eq] at form
+    have h := Nat.mul_right_cancel hp.pos form
+    by_cases q2 : q=2 <;> simp_all
+  rw [q3,eq] at smaller
+  obtain ⟨a,b⟩ := after_second_three hp big s eq smaller
+  exact ⟨eq,a,b,smaller⟩
+
+private theorem three_missing {k p : ℕ} (hp : p.Prime) (s : SecondAt k p) : 3*p ∉ terms k := by
+  intro h
+  have := s.2.1 _ h (dvd_mul_left p 3)
+  have := hp.pos
+  omega
+
+theorem triple_small {k p : ℕ} (hp : p.Prime) (lo : 5 ≤ p) (hi : p ≤ 700)
+    (s : SecondAt k p) : TripleAt k p := by
+  apply triple_of_eq hp lo s
+  exact ShannonPrefix.triples_small k (Nat.zero_le k) p lo hi hp s.1 (three_missing hp s) s.2.2
+
+private theorem value_injective : Function.Injective value := by
+  intro i j same
+  rcases lt_trichotomy i j with lt | eq | gt
+  · exact False.elim (later_unused lt (same ▸ current_mem i))
+  · exact eq
+  · exact False.elim (later_unused gt (same ▸ current_mem j))
+
+private theorem previous_second_by {i s : ℕ} (sp : s.Prime) (big : 5 ≤ s)
+    (factor : s ∣ value i) (different : value i ≠ 2*s) :
+    ∃ m < i, SecondAt m s := by
+  classical
+  let P := fun j => s ∣ value j ∧ value j ≠ 2*s
+  have atI : P i := ⟨factor,different⟩
+  have ex : ∃ j, P j := ⟨i,atI⟩
+  let j := Nat.find ex
+  have spec : P j := Nat.find_spec ex
+  have ji : j ≤ i := Nat.find_min' ex atI
+  have nz : j ≠ 0 := by
+    intro z
+    have d := spec.1
+    rw [z,value_zero] at d
+    have := Nat.le_of_dvd (by decide : 0 < 4) d
+    omega
+  obtain ⟨m,em⟩ : ∃ m, j = m+1 := ⟨j-1,by omega⟩
+  have only (x : ℕ) (hx : x ∈ terms m) (dx : s ∣ x) : x=2*s := by
+    rcases mem_terms.mp hx with (one | two) | ⟨u,um,v⟩
+    · subst x; have := Nat.le_of_dvd (by decide : 0 < 1) dx; omega
+    · subst x; have := Nat.le_of_dvd (by decide : 0 < 2) dx; omega
+    · by_contra ne
+      have hit : P u := by
+        change s ∣ value u ∧ value u ≠ 2*s
+        rw [← v]
+        exact ⟨dx,ne⟩
+      have early : j ≤ u := Nat.find_min' ex hit
+      omega
+  have atM : P (m+1) := em ▸ spec
+  have present : 2*s ∈ terms m := by
+    by_contra miss
+    have fresh : ∀ x ∈ terms m, ¬s ∣ x := fun x hx dx => miss ((only x hx dx) ▸ hx)
+    exact atM.2 (ShannonFixedPoints.first_multiple_is_double sp fresh atM.1)
+  exact ⟨m,by omega,present,only,atM.1⟩
+
+private theorem previous_second {i s : ℕ} (sp : s.Prime) (big : 5 ≤ s) (head : value i = s) :
+    ∃ m < i, SecondAt m s := previous_second_by sp big (head ▸ dvd_rfl) (by omega)
+
+/-- Locate a prime-valued head relative to the first prior second occurrence.
+This permits strong induction in chronological order, without assuming
+second occurrences take place in increasing prime order. -/
+private theorem prime_head_trace {t i p s : ℕ} (it : i ≤ t) (pp : p.Prime)
+    (second : SecondAt t p) (sp : s.Prime) (big : 5 ≤ s) (head : value i = s)
+    (earlier : ∀ j < t, ∀ u, u.Prime → 5 ≤ u → SecondAt j u → TripleAt j u) :
+    s < p ∧ value (i+1) = 4*s := by
+  obtain ⟨m,mi,secondS⟩ := previous_second sp big head
+  have pat := earlier m (by omega) s sp big secondS
+  have timing := value_injective (head.trans pat.2.1.symm)
+  have sm : s < p := by
+    by_contra! wrong
+    rcases eq_or_lt_of_le wrong with eq | lt
+    · have seen := terms_mono it (current_mem i)
+      rw [head,← eq] at seen
+      have := second.2.1 _ seen dvd_rfl
+      have := pp.pos
+      omega
+    · have used := pat.2.2.2 (3*p) (by have := pp.pos; omega) (by omega) (dvd_mul_right _ _)
+      exact three_missing pp second (terms_mono (by omega : m ≤ t) used)
+  exact ⟨sm,timing ▸ pat.2.2.1⟩
+
+private theorem pi_half (n : ℕ) : n.primeCounting ≤ n/2+1 := by
+  rw [← Nat.primesLE_card_eq_primeCounting,← Finset.card_range (n/2+1)]
+  let code := fun p : ℕ => if p=2 then 0 else p/2
+  apply Finset.card_le_card_of_injOn code
+  · intro p hp
+    obtain ⟨le,prime⟩ := Nat.mem_primesLE.mp hp
+    apply Finset.mem_range.mpr
+    dsimp [code]
+    split <;> omega
+  · intro p hp q hq same
+    obtain ⟨_,pp⟩ := Nat.mem_primesLE.mp hp
+    obtain ⟨_,qp⟩ := Nat.mem_primesLE.mp hq
+    have := pp.two_le
+    have := qp.two_le
+    rcases pp.eq_two_or_odd with e | e <;> rcases qp.eq_two_or_odd with e' | e'
+    all_goals dsimp [code] at same; split_ifs at same <;> omega
+
+private def rankSix (s : ℕ) : ℕ := 2*(s/6) + (if s%6=5 then 1 else 0)
+
+private theorem residues_six {s : ℕ} (prime : s.Prime) (big : 5 ≤ s) : s%6=1 ∨ s%6=5 := by
+  have odd := prime.eq_two_or_odd.resolve_left (by omega)
+  have nd : ¬ 3 ∣ s := fun d => (by omega : (3:ℕ) ≠ s)
+    ((Nat.prime_dvd_prime_iff_eq Nat.prime_three prime).mp d)
+  omega
+
+private theorem second_up_bound {t p : ℕ} (pp : p.Prime) (second : SecondAt t p)
+    (earlier : ∀ j < t, ∀ u, u.Prime → 5 ≤ u → SecondAt j u → TripleAt j u) :
+    ((Finset.range (t+1)).filter (fun k => value k ≤ 3*p ∧ 3*p < value (k+1))).card ≤
+      (3*p).sqrt/2 + p/12 + 7 := by
+  classical
+  let up := (Finset.range (t+1)).filter (fun k => value k ≤ 3*p ∧ 3*p < value (k+1))
+  let comp := up.filter (fun k => ¬(value k).Prime)
+  let pr := up.filter (fun k => (value k).Prime)
+  have split : pr.card+comp.card=up.card := Finset.card_filter_add_card_filter_not _
+  have cb : comp.card ≤ (3*p).sqrt/2+1 := by
+    apply le_trans (composite_crossing_bound (3*p) comp ?_) (pi_half _)
+    intro k hk
+    obtain ⟨inUp,npr⟩ := Finset.mem_filter.mp hk
+    obtain ⟨_,le,lt⟩ := Finset.mem_filter.mp inUp
+    exact ⟨le,lt,npr⟩
+  let offset := p/4-1
+  let code := fun k => if value k < 5 then value k - 2 else 2 + (rankSix (value k) - offset)
+  have info {k} (hk : k ∈ pr) :
+      value k = 2 ∨ value k = 3 ∨
+      (5 ≤ value k ∧ (value k % 6 = 1 ∨ value k % 6 = 5) ∧
+       3*p < 4*value k ∧ value k < p) := by
+    obtain ⟨inUp,prime⟩ := Finset.mem_filter.mp hk
+    obtain ⟨time,_,cross⟩ := Finset.mem_filter.mp inUp
+    by_cases big : 5 ≤ value k
+    · have tr := prime_head_trace (Nat.le_of_lt_succ (Finset.mem_range.mp time)) pp second
+        prime big rfl earlier
+      exact .inr (.inr ⟨big,residues_six prime big,tr.2 ▸ cross,tr.1⟩)
+    · have := prime.two_le
+      have := prime.eq_two_or_odd
+      omega
+  have floorBound {s : ℕ} (res : s%6=1 ∨ s%6=5) (lo : 3*p < 4*s) (hi : s < p) :
+      offset ≤ rankSix s ∧ rankSix s ≤ p/3 := by
+    dsimp [offset,rankSix]
+    split <;> omega
+  have pb : pr.card ≤ p/12+6 := by
+    rw [← Finset.card_range (p/12+6)]
+    apply Finset.card_le_card_of_injOn code
+    · intro k hk
+      apply Finset.mem_range.mpr
+      rcases info hk with a | a | ⟨ge,res,lo,hi⟩
+      · simp [code,a]
+      · simp [code,a]
+      · have h := floorBound res lo hi
+        simp only [code,if_neg (not_lt_of_ge ge)]
+        dsimp [offset] at *
+        omega
+    · intro i hi j hj same
+      apply value_injective
+      have left := info hi
+      have right := info hj
+      change (if value i < 5 then value i-2 else 2+(rankSix (value i)-offset)) =
+        (if value j < 5 then value j-2 else 2+(rankSix (value j)-offset)) at same
+      rcases left with l | l | ⟨gl,rl,ll,hl⟩ <;>
+        rcases right with r | r | ⟨gr,rr,lr,hr⟩
+      all_goals try (split_ifs at same <;> omega)
+      have fl := floorBound rl ll hl
+      have fr := floorBound rr lr hr
+      simp only [if_neg (not_lt_of_ge gl),if_neg (not_lt_of_ge gr)] at same
+      dsimp [rankSix] at *
+      split_ifs at same <;> omega
+  change up.card ≤ _
+  omega
+
+
+private theorem second_down_bound {t p : ℕ} (pp : p.Prime) (big : 5 ≤ p)
+    (second : SecondAt t p) :
+    ((Finset.range (t+1)).filter (fun k => 3*p < value k ∧ 3 ∣ value k)).card ≤
+    ((Finset.range (t+1)).filter (fun k => value k ≤ 3*p ∧ 3*p < value (k+1))).card := by
+  rw [balanced_crossings value (3*p) (t+1) (by rw [value_zero]; omega)]
+  apply le_trans (Finset.card_le_card ?_) (Nat.le_add_right _ _)
+  intro k hk
+  obtain ⟨time,high,div⟩ := Finset.mem_filter.mp hk
+  have kt : k ≤ t := Nat.le_of_lt_succ (Finset.mem_range.mp time)
+  refine Finset.mem_filter.mpr ⟨time,high,?_⟩
+  have pos : 0 < 3*p := by omega
+  apply greedy pos (fun h => three_missing pp second (terms_mono kt h))
+    (gcd_gt_one Nat.prime_three.one_lt (dvd_mul_right _ _) div pos)
+  cases k with
+  | zero => rw [value_zero] at high; omega
+  | succ m =>
+    by_contra failure
+    have fresh (x : ℕ) (mem : x ∈ terms m) (dx : 3 ∣ x) : False :=
+      failure ⟨x,mem,gcd_gt_one Nat.prime_three.one_lt (dvd_mul_right _ _) dx pos⟩
+    have e := ShannonFixedPoints.first_multiple_is_double Nat.prime_three fresh div
+    change value (m+1) = _ at e
+    omega
+
+private theorem second_low_bound {t p q : ℕ} (pp : p.Prime) (big : 5 ≤ p)
+    (second : SecondAt t p) (hq : q.Prime)
+    (form : value (t+1) = (if q=2 then 4 else q)*p)
+    (smaller : ∀ m, 0 < m → m < value (t+1) → q ∣ m → m ∈ terms t) :
+    (if q=2 then (2*p-1)/3 else (p-1)/3) - p/q ≤
+    ((Finset.range (t+1)).filter (fun k => value k ≤ 3*p ∧ 3*p < value (k+1))).card := by
+  classical
+  let limit := if q=2 then (2*p-1)/3 else (p-1)/3
+  let low := Finset.Icc (p/q+1) limit
+  let high := (Finset.range (t+1)).filter (fun k => 3*p < value k ∧ 3 ∣ value k)
+  let term := fun i : ℕ => (3*i)*q
+  have subset : low.image term ⊆ high.image value := by
+    intro y hy
+    obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp hy
+    obtain ⟨lo,cap⟩ := Finset.mem_Icc.mp hi
+    have iq := (Nat.div_lt_iff_lt_mul hq.pos).mp (show p/q < i by omega)
+    have above : 3*p < term i := by simpa [term,Nat.mul_assoc] using Nat.mul_lt_mul_of_pos_left iq (by decide : 0 < 3)
+    have below : term i < value (t+1) := by
+      rw [form]
+      by_cases two : q=2
+      · simp only [limit,two,if_true] at cap
+        simp only [term,two,if_true]
+        omega
+      · simp only [limit,if_neg two] at cap
+        simp only [term,if_neg two]
+        rw [Nat.mul_comm q p]
+        exact Nat.mul_lt_mul_of_pos_right (by omega) hq.pos
+    have used := smaller (term i) (by omega) below (dvd_mul_left _ _)
+    rcases mem_terms.mp used with (one | two) | ⟨k,kt,hk⟩
+    · omega
+    · omega
+    · exact Finset.mem_image.mpr ⟨k,Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega),
+        hk ▸ above,hk ▸ dvd_mul_of_dvd_left (dvd_mul_right 3 i) q⟩,hk.symm⟩
+  have injective : Function.Injective term := fun _ _ h =>
+    Nat.eq_of_mul_eq_mul_left (by decide : 0 < 3) (Nat.mul_right_cancel hq.pos h)
+  have lower := (Finset.card_le_card subset).trans Finset.card_image_le
+  rw [Finset.card_image_of_injective _ injective] at lower
+  have count : limit - p/q ≤ high.card := by simpa [low,Nat.card_Icc] using lower
+  exact count.trans (second_down_bound pp big second)
+
+private theorem root_bound {p : ℕ} (big : 700 < p) : 30*(3*p).sqrt ≤ 2*p := by
+  have sq := Nat.sqrt_le (3*p)
+  have cap := Nat.mul_le_mul_left p (show 675 ≤ p by omega)
+  by_contra! bad
+  have prod := Nat.mul_self_lt_mul_self bad
+  nlinarith
+
+/-- At the second appearance of any prime p ≥ 5 as a divisor, the
+three successive sequence terms are 3p, p and 4p. All smaller positive
+multiples of three have already appeared before this triple. -/
+theorem second_prime_pattern (t : ℕ) :
+    ∀ p, p.Prime → 5 ≤ p → SecondAt t p → TripleAt t p := by
+  induction t using Nat.strong_induction_on with
+  | h t earlier =>
+    intro p pp big second
+    by_cases small : p ≤ 700
+    · exact triple_small pp big small second
+    apply triple_of_eq pp big second
+    have upper := second_up_bound pp second earlier
+    obtain ⟨q,hq,_,form,smaller⟩ := second_form pp big second
+    by_cases three : q=3
+    · simpa [three] using form
+    have lower := (second_low_bound pp big second hq form smaller).trans upper
+    have root := root_bound (by omega : 700 < p)
+    by_cases two : q=2
+    · simp only [two,if_true] at lower
+      omega
+    · simp only [if_neg two] at lower
+      have odd := hq.eq_two_or_odd.resolve_left two
+      have five : 5 ≤ q := by have := hq.two_le; omega
+      have div := Nat.div_le_div_left five (by decide : 0 < 5) (a := p)
+      omega
+
+/-- For any prime value s ≥ 5, identify its neighbors and certify that
+all positive multiples of 3 below its predecessor appeared earlier. -/
+theorem prime_neighbors {i s : ℕ} (sp : s.Prime) (big : 5 ≤ s) (head : value i = s) :
+    ∃ m, i = m+2 ∧ TripleAt m s := by
+  obtain ⟨m,_,second⟩ := previous_second sp big head
+  have pat := second_prime_pattern m s sp big second
+  exact ⟨m,value_injective (head.trans pat.2.1.symm),pat⟩
+
+end ShannonCrossings
+
+namespace ShannonCrossings
+open OMA.S_oeis_a384275
+
+private def eligible (l : List ℕ) (m : ℕ) : Bool :=
+  decide (0 < m ∧ m ∉ l ∧ 1 < m.gcd (l.headD 0)) && l.tail.any (fun x => 1 < m.gcd x)
+
+private theorem concrete_next (l : List ℕ) (v : ℕ) (yes : eligible l v = true)
+    (least : ∀ i : Fin v, eligible l i = false) : next l = v := by
+  let S := {m : ℕ | 0 < m ∧ m ∉ l ∧ 1 < m.gcd (l.headD 0) ∧ ∃ x ∈ l.tail, 1 < m.gcd x}
+  have eq (m : ℕ) : eligible l m = true ↔ m ∈ S := by
+    simp [eligible,S,and_assoc]
+  change sInf S = v
+  apply le_antisymm (Nat.sInf_le ((eq v).mp yes))
+  by_contra! lt
+  have hit := (eq _).mpr (Nat.sInf_mem (show S.Nonempty from ⟨v,(eq v).mp yes⟩))
+  have miss := least ⟨sInf S,lt⟩
+  simp [hit] at miss
+
+private theorem head_three : value 5 = 3 := by
+  have s (k : ℕ) : terms (k+1) = next (terms k) :: terms k := rfl
+  have t0 : terms 0 = [4,2,1] := rfl
+  have t1 : terms 1 = [6,4,2,1] := by rw [s 0,t0,concrete_next _ 6 (by decide) (by decide)]
+  have t2 : terms 2 = [8,6,4,2,1] := by rw [s 1,t1,concrete_next _ 8 (by decide) (by decide)]
+  have t3 : terms 3 = [10,8,6,4,2,1] := by rw [s 2,t2,concrete_next _ 10 (by decide) (by decide)]
+  have t4 : terms 4 = [12,10,8,6,4,2,1] := by rw [s 3,t3,concrete_next _ 12 (by decide) (by decide)]
+  change next (terms 4) = 3
+  rw [t4]
+  exact concrete_next _ 3 (by decide) (by decide)
+
+/-- Even heads above an as-yet unused even X each require a distinct
+upward crossing that already took place strictly before that head. -/
+private theorem even_count {t X : ℕ} (start : 4 ≤ X) (evenX : 2 ∣ X) (missing : X ∉ terms t) :
+    ((Finset.range (t+1)).filter (fun k => X < value k ∧ 2 ∣ value k)).card ≤
+    ((Finset.range t).filter (fun k => value k ≤ X ∧ X < value (k+1))).card := by
+  have init : value 0 ≤ X := by rwa [value_zero]
+  rw [balanced_crossings value X t init]
+  let P := fun k => X < value k ∧ 2 ∣ value k
+  have sub : (Finset.range t).filter P ⊆
+      (Finset.range t).filter (fun k => X < value k ∧ value (k+1) ≤ X) := by
+    intro k hk
+    obtain ⟨idx,hi,ev⟩ := Finset.mem_filter.mp hk
+    exact Finset.mem_filter.mpr ⟨idx,hi,high_even_returns (by omega) evenX
+      (fun h => missing (terms_mono (Finset.mem_range.mp idx).le h)) ev⟩
+  have bound := Finset.card_le_card sub
+  change ((Finset.range (t+1)).filter P).card ≤ _
+  rw [Finset.range_add_one,Finset.filter_insert]
+  have absent : t ∉ (Finset.range t).filter P := by simp
+  by_cases last : P t
+  · rw [if_pos last,Finset.card_insert_of_notMem absent,if_pos last.1]
+    omega
+  · rw [if_neg last]
+    omega
+
+private theorem prime_crossing_step {k X : ℕ} (start : 10 ≤ X)
+    (prime : (value k).Prime) (above : X < value (k+1)) :
+    5 ≤ value k ∧ value (k+1) = 4*value k := by
+  have notTwo : value k ≠ 2 := fun eq => head_not_older k (eq ▸ two_old k)
+  have notThree : value k ≠ 3 := by
+    intro eq
+    have time := value_injective (eq.trans head_three.symm)
+    have nine : value (5+1) = 9 := by
+      rw [← a_add_three]
+      exact (ShannonPrefix.fixed_through_2400 (by decide) (by decide : 9 ≤ 2400)).mpr (by simp)
+    rw [time,nine] at above
+    omega
+  have big : 5 ≤ value k := by have := prime.eq_two_or_odd; have := prime.two_le; omega
+  obtain ⟨m,timing,pat⟩ := prime_neighbors prime big rfl
+  have eq : value (k+1) = 4*value k := by
+    calc value (k+1) = value (m+3) := by rw [timing]
+         _ = 4*value k := pat.2.2.1
+  exact ⟨big,eq⟩
+
+/-- Count selected even values above X. Each prime-headed crossing that
+does not itself produce a selected value can be canceled with its even
+successor. The remaining prime heads belong to the supplied finite set. -/
+private theorem selected_evens {t X : ℕ} (start : 10 ≤ X) (evenX : 2 ∣ X)
+    (missing : X ∉ terms t) (P : ℕ → Prop) [DecidablePred P] (exceptions : Finset ℕ)
+    (charged : ∀ k < t, (value k).Prime → X < value (k+1) → P (value (k+1)) → value k ∈ exceptions) :
+    ((Finset.range (t+1)).filter (fun k => (X < value k ∧ 2 ∣ value k) ∧ P (value k))).card ≤
+      X.sqrt.primeCounting + exceptions.card := by
+  classical
+  let high := (Finset.range (t+1)).filter (fun k => X < value k ∧ 2 ∣ value k)
+  let up := (Finset.range t).filter (fun k => value k ≤ X ∧ X < value (k+1))
+  let primes := up.filter (fun k => (value k).Prime)
+  let comps := up.filter (fun k => ¬(value k).Prime)
+  let sel := high.filter (fun k => P (value k))
+  let rest := high.filter (fun k => ¬P (value k))
+  let paid := primes.filter (fun k => P (value (k+1)))
+  let free := primes.filter (fun k => ¬P (value (k+1)))
+  have total : sel.card + rest.card = high.card := Finset.card_filter_add_card_filter_not _
+  have parts : primes.card + comps.card = up.card := Finset.card_filter_add_card_filter_not _
+  have split : paid.card + free.card = primes.card := Finset.card_filter_add_card_filter_not _
+  have budget : high.card ≤ up.card := even_count (by omega) evenX missing
+  have ordinary : comps.card ≤ X.sqrt.primeCounting := by
+    apply composite_crossing_bound
+    intro k hk
+    obtain ⟨i,n⟩ := Finset.mem_filter.mp hk
+    exact ⟨(Finset.mem_filter.mp i).2.1,(Finset.mem_filter.mp i).2.2,n⟩
+  have info {k} (hk : k ∈ primes) : k < t ∧ (value k).Prime ∧ X < value (k+1) := by
+    obtain ⟨u,prime⟩ := Finset.mem_filter.mp hk
+    obtain ⟨time,_,above⟩ := Finset.mem_filter.mp u
+    exact ⟨Finset.mem_range.mp time,prime,above⟩
+  have pc : paid.card ≤ exceptions.card := by
+    apply Finset.card_le_card_of_injOn value
+    · intro k hk
+      obtain ⟨pr,sel⟩ := Finset.mem_filter.mp hk
+      obtain ⟨kt,prime,above⟩ := info pr
+      exact charged k kt prime above sel
+    · exact fun _ _ _ _ eq => value_injective eq
+  have fc : free.card ≤ rest.card := by
+    apply Finset.card_le_card_of_injOn (fun k => k+1)
+    · intro k hk
+      obtain ⟨pr,ns⟩ := Finset.mem_filter.mp hk
+      obtain ⟨kt,prime,above⟩ := info pr
+      have eq := (prime_crossing_step start prime above).2
+      exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by change k+1 < t+1; omega),
+        above,by rw [eq]; omega⟩,ns⟩
+    · exact fun _ _ _ _ eq => Nat.succ.inj eq
+  have h : sel.card ≤ X.sqrt.primeCounting + exceptions.card := by omega
+  simpa only [sel,high,Finset.filter_filter] using h
+
+/-- Before a missing even X ≥ 10, at most π(⌊√X⌋) earlier terms
+are multiples of six larger than X. -/
+theorem high_sixes_bound {t X : ℕ} (start : 10 ≤ X) (evenX : 2 ∣ X)
+    (missing : X ∉ terms t) :
+    ((Finset.range (t+1)).filter (fun k => X < value k ∧ 6 ∣ value k)).card ≤ X.sqrt.primeCounting := by
+  have h := selected_evens start evenX missing (fun y => 6 ∣ y) ∅ (by
+    intro k _ prime above six
+    obtain ⟨big,eq⟩ := prime_crossing_step start prime above
+    have nd : ¬3 ∣ value k := fun d => (by omega : 3 ≠ value k)
+      ((Nat.prime_dvd_prime_iff_eq Nat.prime_three prime).mp d)
+    rw [eq] at six
+    omega)
+  simpa only [Finset.card_empty,Nat.add_zero,show ∀ y : ℕ, ((X < y ∧ 2 ∣ y) ∧ 6 ∣ y) ↔ X < y ∧ 6 ∣ y by
+    intro y; omega] using h
+
+end ShannonCrossings
+
+namespace ShannonCrossings
+open OMA.S_oeis_a384275
+
+/-- A previously observed multiple other than 2s forces all smaller
+multiples of 3 preceding 3s to have appeared. Counting its multiples
+of six gives a bound uniform in the length of the prefix. -/
+theorem seen_factor_bound {t X s y : ℕ} (start : 10 ≤ X) (evenX : 2 ∣ X)
+    (missing : X ∉ terms t) (prime : s.Prime) (big : 5 ≤ s)
+    (used : y ∈ terms t) (factor : s ∣ y) (different : y ≠ 2*s) :
+    s ≤ X/3 + 2*X.sqrt.primeCounting + 2 := by
+  classical
+  obtain (one | two) | ⟨i,it,yi⟩ := mem_terms.mp used
+  · subst y; have := Nat.le_of_dvd (by decide : 0 < 1) factor; omega
+  · subst y; have := Nat.le_of_dvd (by decide : 0 < 2) factor; omega
+  obtain ⟨m,mi,sec⟩ := previous_second_by prime big (yi ▸ factor) (yi ▸ different)
+  have pat := second_prime_pattern m s prime big sec
+  let low := Finset.Icc (X/6+1) ((3*s-1)/6)
+  let high := (Finset.range (t+1)).filter (fun k => X < value k ∧ 6 ∣ value k)
+  have subset : low.image (fun j => 6*j) ⊆ high.image value := by
+    intro y hy
+    obtain ⟨j,hj,rfl⟩ := Finset.mem_image.mp hy
+    obtain ⟨lo,hi⟩ := Finset.mem_Icc.mp hj
+    have seen := pat.2.2.2 (6*j) (by omega) (by omega) (by omega)
+    rcases mem_terms.mp seen with (one | two) | ⟨k,km,eq⟩
+    · omega
+    · omega
+    · exact Finset.mem_image.mpr ⟨k,Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega),by omega,
+        eq ▸ dvd_mul_right 6 j⟩,eq.symm⟩
+  have count := (Finset.card_le_card subset).trans Finset.card_image_le
+  rw [Finset.card_image_of_injective _ (show Function.Injective (fun j : ℕ => 6*j) from
+    fun _ _ h => Nat.eq_of_mul_eq_mul_left (by decide : 0 < 6) h)] at count
+  have minCount : (3*s-1)/6-X/6 ≤ high.card := by simpa [low,Nat.card_Icc] using count
+  have upper : high.card ≤ X.sqrt.primeCounting := high_sixes_bound start evenX missing
+  omega
+
+/-- Every prime value already used while an even X ≥ 10 remains absent
+is at most X/3 + 2π(⌊√X⌋) + 2. -/
+theorem prime_value_bound {t X s : ℕ} (start : 10 ≤ X) (evenX : 2 ∣ X)
+    (missing : X ∉ terms t) (prime : s.Prime) (used : s ∈ terms t) :
+    s ≤ X/3 + 2*X.sqrt.primeCounting + 2 := by
+  by_cases big : 5 ≤ s
+  · exact seen_factor_bound start evenX missing prime big used dvd_rfl (by omega)
+  · omega
+
+end ShannonCrossings
+
+namespace ShannonCrossings
+open OMA.S_oeis_a384275
+
+/-- Count high even terms by charging composite crossings or prime
+values in the restricted interval (X/4, X/3 + 2π(⌊√X⌋) + 2]. -/
+theorem high_even_interval_bound {t X : ℕ} (start : 10 ≤ X) (evenX : 2 ∣ X)
+    (missing : X ∉ terms t) :
+    ((Finset.range (t+1)).filter (fun k => X < value k ∧ 2 ∣ value k)).card ≤
+    X.sqrt.primeCounting + ((X/3 + 2*X.sqrt.primeCounting + 2).primeCounting - (X/4).primeCounting) := by
+  classical
+  let B := X/3 + 2*X.sqrt.primeCounting + 2
+  have sub : (X/4).primesLE ⊆ B.primesLE := by
+    intro s hs
+    obtain ⟨lo,prime⟩ := Nat.mem_primesLE.mp hs
+    exact Nat.mem_primesLE.mpr ⟨by dsimp [B]; omega,prime⟩
+  have h := selected_evens start evenX missing (fun _ => True) (B.primesLE \ (X/4).primesLE) (by
+    intro k kt prime above _
+    obtain ⟨_,eq⟩ := prime_crossing_step start prime above
+    have bound := prime_value_bound start evenX missing prime (terms_mono kt.le (current_mem k))
+    exact Finset.mem_sdiff.mpr ⟨Nat.mem_primesLE.mpr ⟨bound,prime⟩,fun small => by
+      have := (Nat.mem_primesLE.mp small).1
+      omega⟩)
+  simpa only [and_true,Finset.card_sdiff_of_subset sub,Nat.primesLE_card_eq_primeCounting,B] using h
+
+/-- At most one high even successor of a prime can carry a prescribed
+odd prime q. The other such even terms consume composite crossings. -/
+theorem high_even_factor_bound {t X q : ℕ} (start : 10 ≤ X) (evenX : 2 ∣ X)
+    (missing : X ∉ terms t) (hq : q.Prime) (odd : q ≠ 2) :
+    ((Finset.range (t+1)).filter (fun k => (X < value k ∧ 2 ∣ value k) ∧ q ∣ value k)).card ≤
+    X.sqrt.primeCounting + 1 := by
+  have h := selected_evens start evenX missing (fun y => q ∣ y) {q} (by
+    intro k _ prime above div
+    rw [(prime_crossing_step start prime above).2] at div
+    have n4 : ¬q ∣ 4 := by
+      intro d
+      have dt := (hq.dvd_mul.mp (show q ∣ 2*2 from d)).elim id id
+      exact odd ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp dt)
+    have eq := (Nat.prime_dvd_prime_iff_eq hq prime).mp ((hq.dvd_mul.mp div).resolve_left n4)
+    simpa using eq.symm)
+  simpa using h
+
+/-- If every smaller multiple of an odd prime q was used before choosing
+y, count the intervening multiples of 2q to bound y in terms of X and q. -/
+theorem choice_height_bound {t X q y : ℕ} (start : 10 ≤ X) (evenX : 2 ∣ X)
+    (missing : X ∉ terms t) (hq : q.Prime) (odd : q ≠ 2) (pos : 0 < y)
+    (used : ∀ z, 0 < z → z < y → q ∣ z → z ∈ terms t) :
+    y ≤ X + 2*q*(X.sqrt.primeCounting+2) := by
+  classical
+  let d := 2*q
+  have dp : 0 < d := Nat.mul_pos (by decide) hq.pos
+  let low := Finset.Icc (X/d+1) ((y-1)/d)
+  let high := (Finset.range (t+1)).filter (fun k => (X < value k ∧ 2 ∣ value k) ∧ q ∣ value k)
+  have subset : low.image (fun i => i*d) ⊆ high.image value := by
+    intro z hz
+    obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp hz
+    obtain ⟨lo,hi⟩ := Finset.mem_Icc.mp hi
+    have big : X < i*d := (Nat.div_lt_iff_lt_mul dp).mp (by omega)
+    have small : i*d ≤ y-1 := (Nat.le_div_iff_mul_le dp).mp hi
+    have ev : 2 ∣ i*d := dvd_mul_of_dvd_right (dvd_mul_right 2 q) i
+    have fac : q ∣ i*d := dvd_mul_of_dvd_right (dvd_mul_left q 2) i
+    rcases mem_terms.mp (used _ (by omega) (by omega) fac) with (one | two) | ⟨k,kt,eq⟩
+    · omega
+    · omega
+    · refine Finset.mem_image.mpr ⟨k,Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega),?_⟩,eq.symm⟩
+      rw [← eq]
+      exact ⟨⟨big,ev⟩,fac⟩
+  have count := (Finset.card_le_card subset).trans Finset.card_image_le
+  rw [Finset.card_image_of_injective _ (show Function.Injective (fun i : ℕ => i*d) from
+    fun _ _ h => Nat.mul_right_cancel dp h)] at count
+  have lowCount : (y-1)/d-X/d ≤ high.card := by simpa [low,Nat.card_Icc] using count
+  have upper : high.card ≤ X.sqrt.primeCounting + 1 := high_even_factor_bound start evenX missing hq odd
+  have cap : (y-1)/d+1 ≤ X/d+(X.sqrt.primeCounting+2) := by omega
+  have next : y-1 < ((y-1)/d+1)*d := (Nat.div_lt_iff_lt_mul dp).mp (Nat.lt_succ_self _)
+  have expand := Nat.mul_le_mul_right d cap
+  rw [Nat.add_mul (X/d) (X.sqrt.primeCounting+2) d] at expand
+  have rem := Nat.div_mul_le_self X d
+  change y ≤ X+d*(X.sqrt.primeCounting+2)
+  rw [Nat.mul_comm d]
+  omega
+
+/-- Every choice above a still-missing even X is controlled by an odd
+prime of bounded size. Its smaller multiples have already appeared and
+its distance above X is bounded in terms of the same prime. -/
+theorem high_choice {k t X : ℕ} (kt : k ≤ t) (start : 10 ≤ X) (evenX : 2 ∣ X)
+    (missing : X ∉ terms t) (above : X < value (k+1)) :
+    ∃ q, q.Prime ∧ q ≠ 2 ∧ q ∣ value (k+1) ∧ q ∣ value k ∧
+      q ≤ X/3 + 2*X.sqrt.primeCounting + 2 ∧
+      value (k+1) ≤ X + 2*q*(X.sqrt.primeCounting+2) ∧
+      ∀ z, 0 < z → z < value (k+1) → q ∣ z → z ∈ terms k := by
+  obtain ⟨q,prime,factor,head,⟨w,older,fw⟩,used⟩ := controlling_prime k
+  have odd : q ≠ 2 := by
+    rintro rfl
+    exact missing (terms_mono kt (used X (by omega) above evenX))
+  have bound : q ≤ X/3 + 2*X.sqrt.primeCounting + 2 := by
+    by_cases big : 5 ≤ q
+    · by_cases first : value k = 2*q
+      · have different : w ≠ 2*q := fun eq => head_not_older k ((eq.trans first.symm) ▸ older)
+        exact seen_factor_bound start evenX missing prime big
+          (terms_mono kt (List.mem_of_mem_tail older)) fw different
+      · exact seen_factor_bound start evenX missing prime big (terms_mono kt (current_mem k)) head first
+    · omega
+  have height := choice_height_bound start evenX missing prime odd (show 0 < value (k+1) by omega)
+    (fun z pos lt fac => terms_mono kt (used z pos lt fac))
+  exact ⟨q,prime,odd,factor,head,bound,height,used⟩
+
+end ShannonCrossings
+
+namespace ShannonCrossings
+open OMA.S_oeis_a384275
+
+/-- The count of omitted primes below a missing even X gives a necessary
+condition on the number of earlier terms larger than X. -/
+theorem prefix_deficit {t X : ℕ} (start : 10 ≤ X) (evenX : 2 ∣ X) (missing : X ∉ terms t) :
+    t+4 + (X.primeCounting - (X/3 + 2*X.sqrt.primeCounting + 2).primeCounting) ≤
+      X + ((Finset.range (t+1)).filter (fun k => X < value k)).card := by
+  classical
+  let B := X/3 + 2*X.sqrt.primeCounting + 2
+  let omitted := X.primesLE \ B.primesLE
+  let seen := (terms t).toFinset
+  let lo := seen.filter (fun n => n < X)
+  let hi := seen.filter (fun n => ¬n < X)
+  have nd (k : ℕ) : (terms k).Nodup := by
+    induction k with
+    | zero => decide
+    | succ k ih => exact List.nodup_cons.mpr ⟨(step k).1,ih⟩
+  have size : seen.card = t+3 := (List.toFinset_card_of_nodup (nd t)).trans (terms_length t)
+  have split : lo.card+hi.card=seen.card := Finset.card_filter_add_card_filter_not _
+  have nprime : ¬X.Prime := fun p => (by omega : 2 ≠ X) ((Nat.prime_dvd_prime_iff_eq Nat.prime_two p).mp evenX)
+  have absent {p : ℕ} (hp : p ∈ omitted) : p ∉ seen ∧ p ∈ Finset.Ico 1 X := by
+    obtain ⟨isPrime,notB⟩ := Finset.mem_sdiff.mp hp
+    obtain ⟨le,pr⟩ := Nat.mem_primesLE.mp isPrime
+    refine ⟨fun hs => notB (Nat.mem_primesLE.mpr ⟨prime_value_bound start evenX missing pr
+      (List.mem_toFinset.mp hs),pr⟩),Finset.mem_Ico.mpr ⟨pr.pos,lt_of_le_of_ne le ?_⟩⟩
+    exact fun eq => nprime (eq ▸ pr)
+  have lowPos {n : ℕ} (used : n ∈ terms t) : 0 < n := by
+    rcases mem_terms.mp used with (one | two) | ⟨k,_,eq⟩
+    · omega
+    · omega
+    · rw [eq]; exact (value_gt_one k).trans' (by decide)
+  have inside : lo ∪ omitted ⊆ Finset.Ico 1 X := by
+    intro y hy
+    rcases Finset.mem_union.mp hy with l | r
+    · obtain ⟨s,lt⟩ := Finset.mem_filter.mp l
+      exact Finset.mem_Ico.mpr ⟨lowPos (List.mem_toFinset.mp s),lt⟩
+    · exact (absent r).2
+  have disjoint : Disjoint lo omitted := Finset.disjoint_left.mpr (fun _ l r =>
+    (absent r).1 (Finset.mem_filter.mp l).1)
+  have lowCount := Finset.card_le_card inside
+  rw [Finset.card_union_of_disjoint disjoint,Nat.card_Ico] at lowCount
+  have omittedCount : X.primeCounting - B.primeCounting ≤ omitted.card := by
+    simpa only [Nat.primesLE_card_eq_primeCounting] using Finset.le_card_sdiff B.primesLE X.primesLE
+  let high := (Finset.range (t+1)).filter (fun k => X < value k)
+  have sub : hi ⊆ high.image value := by
+    intro y hy
+    obtain ⟨s,large⟩ := Finset.mem_filter.mp hy
+    have used := List.mem_toFinset.mp s
+    have ne : y ≠ X := fun eq => missing (eq ▸ used)
+    rcases mem_terms.mp used with (one | two) | ⟨k,kt,eq⟩
+    · omega
+    · omega
+    · exact Finset.mem_image.mpr ⟨k,Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega),by omega⟩,eq.symm⟩
+  have highCount : hi.card ≤ high.card := (Finset.card_le_card sub).trans Finset.card_image_le
+  change t+4 + (X.primeCounting - B.primeCounting) ≤ X + high.card
+  omega
+
+/-- A fixed even index X ≥ 10 would require enough earlier odd values
+above X to make up the missing primes even after all high evens are counted. -/
+theorem fixed_even_requires_high_odds {X : ℕ} (start : 10 ≤ X) (evenX : 2 ∣ X) (fixed : a X = X) :
+    X.primeCounting - (X/3 + 2*X.sqrt.primeCounting + 2).primeCounting ≤
+    ((Finset.range (X-3)).filter (fun k => X < value k ∧ ¬2 ∣ value k)).card +
+    X.sqrt.primeCounting + ((X/3 + 2*X.sqrt.primeCounting + 2).primeCounting - (X/4).primeCounting) := by
+  let t := X-4
+  have idx : t+4=X := by dsimp [t]; omega
+  have nextX : value (t+1)=X := by
+    rw [← a_add_three]
+    simpa only [show t+1+3=X by omega] using fixed
+  have missing : X ∉ terms t := nextX ▸ (step t).1
+  have lower := prefix_deficit start evenX missing
+  have upper := high_even_interval_bound start evenX missing
+  let high := (Finset.range (t+1)).filter (fun k => X < value k)
+  have split := Finset.card_filter_add_card_filter_not (s := high) (fun k => 2 ∣ value k)
+  simp only [high,Finset.filter_filter] at split
+  rw [← show t+1=X-3 by omega]
+  omega
+
+end ShannonCrossings
