@@ -1834,6 +1834,524 @@ end ShannonCrossings
 
 open OMA.S_oeis_a384275
 
+namespace ShannonPrefix
+open OMA.S_oeis_a384275
+
+private def evenHints : ℕ := 0x1504a7fd3d69f5bf437ed3dea074eda7c53db7d86fba78d3d29e54fca56d3c29d751da5fd3ba9d94eadee1bde9cb4d9a74539a9c34d7a7153829bd4d8a72537699f4d6a6a6f10de34d3a6fd3169a54cea66534299b4c7a65531a9894c2a6053229874b9a6e520e97d4bba60d2ce9754daa64d29e9714b4a5852ba9654afa4dd2969594a8a53528e96b48fa5152da957495a506df0dbf49da4d526292d492a4a525e91347ba48523b6c86d9a45d24690f48ca45521291147fa54d15e90147eda61b4e8f3482a3ed2aa927465a3e51ea8f1473a36d2168c7474a396cd0d9b467a30d16e8e146ea34527a903447a32518a8c1466a28d17e8d3453a2f516a8d545da3bd0e68b1456a295156897450a276c50d8b44fa24d132891442a1f510287b43aa1c51da82b44aa1ad10e853436d761aee863434d721ae685742ea15509a88d441a16d08e851425a0fd08a83d437a04d08284f411a0e506282d413a06d06681f405a0a6ad0d5b407a08503a82540b9fed0c283b3f7a05502280d402a00506a78f404a00cfd67fd3faa4350fe7633f8a1e505e79b3f29f74fda7e33e79f64fab5186a39f4cfbe7c33e8d421a867c73e69f24f8a7bb3e09ef69d0d3b3d79e8cfee77b3dc9f84f9679f3da9eb4f62793432a01ce967a93d29e84f327953db9e0cf3a7973c59e44f1a7893c09e14efe7793b89da4eca7753b59e9ce6676d3b39dcce8e75d3be9dbcea67613ad9d3ceaa7513a69d14e827493a19cdce5673d39a9ce4eae70b3989cb4e534286859c7ce4a72138ed061a0e71338c9c54e0a7113979bace1a6ff38d9b9ce027073799b7cdfa6f99fc33fcdf66ef37a9bc4dda6e53709b76790cf336b9b8cd8e6ab36a9b44d8a6cb35b9b04d9263735e9b34cfe6b3374990cd726b53589b64d866973569a94d3a6a134d9afcc4e6993479a54d2268d34499d4cfa677353998cd0a67b33399c4cdb328665997ccd668132b9994cc265d3289964ca66a32fb9934c9263b3179904c7a65530998fcc56635316987cce65df31498965b0cb73119a0cc0e6452d39884c3a60b32397acc3261595432acbfe6172f1992cbae61194c329cbe66053009834c065ef2fc97d4be25ed2f09774bfa5bb2f3972cbb326864d973cb865d52f2971cb665d12e69714b8324864996dcb925af2de96d6470c8f2d5976cb2e5532dc94acb625ad2d49694b3a5a12c99666410c832c3967cb165952c89614ab65772c095f4af26312e9945caea5712b2c7a18f656f2bd951cac258f2a195a4aae55d2b6953ca765592aa9544a7e58d26d9514a8253d29a94e4a66527296c5e18be51b2b193bca525252a694dca1652128e944c9fe531291941ca2a51128694162b0c57281952c96e50127c93f49ee4f1287932c9da4e526f94248d64e126193ac99e4dd88c311c9a64c726c93561f0c3f25d93349924b326092f49724b525892b49524a324b92bc9364872529286170c2f24591fc93a49526292ac8ee49124692248f64d7219921490247d23991e48ea471844308c8ce46d22f91a48cb06860d913c8c245d22891349a249320b91548964f524f8fcc89244121c90f488642720590d486243721190b485303860790ac82642520e911485e40320c905482240d20290048b639f1fe8fbc7f63e72078f6c7eafd85fb8f8c7ae3e91f28f848423ff1dd8f747b23d51e88f2c80e3931e68f247a63b71e28f0477a3b91df8eac72e3b51d8be617ce3b31d38eb474a3ed1e38dec74239d1d48dfc6c639b20f8c4c7323911f88f0c6ce3951c78e2470a3811be8ddc70636f1bc8dd5e70bcf1b58d7c6e236d1b08da464e2fb1a98d946b638d1b98cfc6b23551a88d3468e31f1ae8b2c68a34119d8cbc66a331196bb6176e32318b8ca464a32119c8cac61e31d18a8ccc5de3111868c25d50bab17f8c2c5ee30117e8be45ea2ed7442e8c5ce2f316b8b945c2e785cf8b6c59e2d972c2e5c5862d51688b35c90b9315b8c144be2c91608b145c629715e8ad455a2bb1538ac45562a51508a7452a33d175891c53228714f8a0c5222b915189dc51a28516e8abc4a628113e89b5bf0b7f13d8a4c4fe26b144888c4ce275137898c4d226112e89644ca1d712888fc4ae24312689544762f114d87bc48a24111eb6616ce233125887c46a231116889c43622f1098885ad0b5b10788e434e21d6ac2d5c406215106884440e1f3104881440227111b870c3fa1f50f887b5a70b4f0f5877c3ca1e10ee874444a1ff0d9876438e1f70ed86fc39a1c90e286f43aa1cb0db87043a619f0dcb3e167e1bb0d786d43621ad6642ccc32e18b0d48694342ca859585fc33a1990c785ec3461870cab26164e1730c886343121810be85d42e2c7858f856c30a16f0cd855c2f216b0f486ac25e16d0b2856429a1450ae854c2ce11b0a084cc29e13709e84d425a14905d84c425615505b848420611d092847c22611908a84442c20af086842420ac08581841c1f611707584041fa0f909f82ac1ea0ef06d831c1ca0e1078833c1d20e306b83741aa14304b83b41be0c30688335770aef06583141820b905882f413e0b305f824c1520a50a883fc0b60ad053826c14209d048823413206f045825411e083044821410207103581dc0c604f03681d3fde0695942b2c0be065030817416a08701581640aa07d03380cc09a047029806c08a04101e814401e03b01a80b55d0abb017808c02e02901080c404e01300e806402aab8557802c02200d0047ffbfe60050007ff3fe9ff15442a8bfcdfdaff67f73fa20250017efbfc1fd6ff580dbf75ff8fc57f8bf8dfd4fe77f23f89fc0fde7ed3fc9fcafcb7ec3f59f9cfc77eabf85faefcd7e93f25f98fca7e43f19f84fbe7e1bf3df52fbc7e03ef5f6efba7dc3ed9fa0f8b7dcbebdfb6f897d93ec1f5cfab7da3dc5f58faa7d43e99f3cfa07d2bec5f2efa47cebe3dfb8fbf7c2be89f26f997f33f05eeef9c7cd3e61f254bc297be35f2cf917c63e1df36f797c53e21f0cf847c0be7dec2f80a5214a5ef6f7e7c13df5ee6f657bd3e39f06f6d7bc3dd9ee949c293bdd5edef727b83db9ed4f687b13e41e7af6c7b4bd8debaf607af3d91ebef557ad3d61eacf547b33c75ea546c28dbd45eaef3b7a83d2de9cf4c7a55170a2ef457a45150a2af3f79cbd09e80f3e79d3ce1e78f377a0bcade6cf34a221445e66f27796bcca85850b790bcc1e5d424284bc6de54f28791bc65e8cf35789bc91e40f2678fbd25de6f1e78d3c89e5ef0178c3c59e28f05787bc49e20f0e7865030a06f097833c11e04f0077f4ff09feefd78abbfddd2f0a77abbf1df13f427ebbdddd6f1176bbbd1de4ef077b3beddc2eee773bbb1dd4ee677d3acddd0ee576fbbc5d9eee076f3b69da8edc76cbb2dda4ed6766bb89dbaec975fbb39d90eca763bc0dd12ec67613b027584eb760baedd88ebd753bb4dd4aebc7843b8dd32ebe756bae9d6ceb875abaaddb0ec574fbac9d5eea97683a05d60eae9c21385d46eac7553aa1d42ea67513a81d3ce9c74bba69d30e967483a51d16e8e7463a29d24e8d741ba21d22e7b7433a09d3ae637404d509aae7f742b9ddcfce7a73c39f1ce6e7699e133dcdae79737b9d1ce4e6e99a1335ccee70734ba4dc82e6a7343989cc8e6172f3981ccae3972d39626384c772ab96dca2e4772b39b1cbee457293941c9d304260b90dc98e4a7243951c9ae3f7233909c7ce66729b8b5c80e3d71d4bd097ae3771a38c5c92e1b71938c1c70e33714b8b9c46e4f702b8a9c6ce03712b8a1c4ce20712387dc32e2b708b879c88df170e3861c2d2c4258b84dc1ae226efb851c24e1a70ab82dc20e0e7063829c10e067013811c0edf96f5b801bfce016fbb7f1bf52a4254b7edbeadef6fc37d9be8df06f74a30946de96f93785bd8dea6f43791bc4de66f1b765bbcde06eeb769bb127424eb75dba2dcb6eb37b5b5edce6e9383db32dd46e7b705b90dc66e536edb62dc56dfb709b7d24c249b6e5b78dba6dc36c9b5cdd06e1b6a5b6cdb36d6b69db80db56cfb6a9b4d22c245b685b36da46d036b1b4ad976cf3671b34db06b3b659b44d936cc3655b1ed926c83639b14d886c34810902d836c635edadad896bfb6123f847f6beb5ddae2d806bc35d9b50d916b1b5e9b3ad4b6ba35c9afcd736aeb651a8ad706b5b5b9ad4d666b0b55daead5b6b43595ac4d606af3569b04d6f6a4b571ab2d5f6a8b561a9cd4c6a33559aa6d4d6a0b511a84d406a5350da72d3e8d211a5a76d47698b4f1a74d50684b4e1a6cd3069934bda6ad1969746308c6d29691b475a58d286953495a90d3768ab499a48d2268f45d08bad17690346da68d0d68d3461a2cd126a934cd9ead14688b42da0ad0e686342a2a845567fb421a0cd04693b375a04d0067f34419aecfd677b3e99f8cf9679b3e19e513c227b3b59e0d07666b3a99cece167433999dcce966fb3919c1124224b36d9b0cde650b3599a5114222b33d9aaccb660b3699a6cc567b329d9a0cce886110d992cc366cb2fd998cca66443f087ecbd6633311984ce2668b2bd980cbe65e32e9970cb665932d1962cb7654b26d960caa65332b9956ca564fb2a1946cad64bb289940c9e64e3269924c8e6443259926c99647b215914c8d63fb21a16842d643b205908c8264031f98f509c213b1d58f6c67638b22d8cac78638425084ac6f64831358f8c6b646310d8dcc6a63431c986ec6c634b18d928c7d627b1998c8c626303179930c7961db1698aec5d629b1618ad06c20db1458a8c52628317188ec4e8321065896c456243119888c4262030f9870c3a61ab1d98b2c1f61e30e5866c3661930ad8aac2962530f5846c3061740f081ec2d613b0fd832c2c8121025836c2a6143099844c2060d407080ec15610b1257fec2460eb00581ec1e609b0d17dac1860e305d81ac126083039814c0c604b019804ff41feafdd800fec1fdafc5806bf95ff2ff17f0bf660b30157c6bf46042f9d7e4bf05f62fb97d6be85f32fa97debd55f13f507eabdf5ecaf957b6be05f9af157b8fc41f8af4d7f4bb15ed2f617a4bd65e8aff577ebde5ebaf257a0bce5e62f19794bc75e0af11780bbe5e6ae9d774bc25deaecd770bb67ca0f9575ebb25da2eb5776ba15d72ea5746bac5d52ea1744f7c1efae75740b9e5d22e5573eb7d5d82e9571eb9a5cb2e49730b915daadad720b945c3af21756b715c72e996beb885c5ae056eeb867ae0f5d70ab825bfade572eb695c02df9714b835baadf16f4b785bb2dc9708b415b63d107a2b735b3ada96d0b665b22dc1666b627960f2d6c2b5b5b6ad4d6c0f1c1e3ad556bcb5a5b72d356b0b565aa2d3d6b2b4b5a92d4169cb4c5a4ad0d68cb445a12d2968ab3b5a02cf9674b385992cc1668b3d597acd96c6af95972cc564eb1d5962ca9dc83b9595ac9563eb3958baca164cb245a42cd561eb225902c79638b187660ecd632b0d59babf5634b21585ac59624b0e584abfd626af75863ad075ab07580ac29610ea41d4abed620ad55822c09600afc57d2be15ecb06569abd55deaf25772bb15d0afe55dab915e0ae1575ac1558eae6574ab6d5c4e841d0ab8d5baae056f2b715b0ada56bab495a0aea56fab255a8acb5672b2958cacd561ab215a2ab7562397072eac555fab09580abe55e2ae956cab355caabd54aab456b2a35564e3c1c7aab554eab05572ae1562aa35552a75550aa67160e2d542aa45512a8153ca9c54d2a6152aa9b548aa59520a8e5492a25518a885432a0d51ea6d53f2a0950ea7954029f54f4a7653a29c54d6a5d53929c14f0a73534a9b94d8a7c51fa9a9514a4353437706eea6553ba945456a6452fa9894c0a5e6e60dcd4b2a5c52d2961b88371529a9354aca52533296d48aa5052736d06daa47525292148ca415222909480a3c51ba8b54aaa2751f28ed46aa3851b28c145ca3a519a89549ea1551928bd452a23525a835458a2a6be0d7d43aa175132889ad835b508a881ac8359505a86942ca12508282543ca19501a8913d2a14507a8a1436a01507282940ca08502a7ed3e2a004ff35506aa9ff4fca7f13f49f450c281d3ca9f64f9a80938a9ee4fc275d3829ed4f826ed3d49e84f327b13ba9d34f3a7853b69e44f0347068e9d54ef27593e49af4ea27493a09ce4ec27453be9b94e627293909c64e1a6f53929bf4e227093b49cd4d9a70137ccf419ea6dd3749b84db26f134e9b54f1272d33a9b44d933b06769b14e7a6453609aa66e0cdd34a9a866a0cd533e9a24d3265d3569954d0267935c9734ce26693309964cca62d2fa9924c6a61d32098e4c6261931497f4d0a59d3089826560cad3029934b6a6013109834bca5f92f4ca4194a5ed2ea9784bb25d12e096e4b925bd2c29684b625a52c69664b125a92ca95b4b025798e831d4aba5692ac9524a825512a294b4a7252928c9484a9a4dd28a93f4aea4ed23294c4a3a4f52849406260c4d27293c49d24e126893249b24cd242930494a47d25c9584a0a44d25492849324f9262917492248123c91848b248921a91448d242d202915493a4452388e7489305060a90f496a3cd22090a484243121291b468a4391f6906481301060290347ea4011fc8fc47d23e11e88f147ba3b51e48f05f20be51d68ee47523a11cc8e247023791b48d85ea0bd51be8d346ca38d1928d646923711fe8a14682ef05de8cd472a2dd19c8c8463235119e8c5465230518e8d5459a3111728ab46022f97382e745aa2bd1788ba47b235d1328b85c60b8d1528bb458a2d91608ae45522a11488b243ea2991468a044f22711348c2443a2b114e89344ea23d1028965ba0b7512e88b44a2249120b5c16ba21511c88a45122550f6888443221113088d43ba20912286f44021f90f087c43ca1fd11286343b21c90dc87a43aa1ad0e0873432a1b16782cf436a19d0d486843321910c085a42f21550b0b14162a13d0c284742a21710ae84d429214109c84c4252121088846421a12507684242b212d06a84041ea16d03a83c57a0af506e83a41c20d906483041f20e505e834418a0ad05c862422a02d050826411207d04a81b41020795982b340ca0350388184169ffd02c81240d20250287e5408203901080c408a00d0148074099fe500c82a40b9fc50088005560aad0027fb3ff1ff0ff48023fe9fccff07f63f91fc15282a53f79fd4fce7d93f71fa4fd87ea3f41f98fc4a841509f8cfba7d73f01f90fbe7d53ed1f60fac7d43e81f78f527ce3e51f20f967c13db9f194a82953df9f08f807be3e91f1cf627bc3dd29305267b93d99f44f2e7b43d91f10f7a7af3db1e1cf607ae3d528d051a7a73d69e64f507a63d11e90f367c53d59e44f3ca1c1439e54f427933cd28305067893cc1e58f287903c71ee0f4a77f3c91e04f467753c61e28f10a041409e0cefa7863c21e80ec67823bf1de0f0077b3c29dbcef47773ba1dc8eec7673b89dacedc76a3b41d993b82773b29d7cf1e7393b21d78ee07693ad9d88eba76c3999d64eb875a3ac1d58ea47543a69d28e909ac1359d04ea674939f9cc4e8c7603929d10e847404d209a4e7673e39d1cd4ea07433969ce0e6c9941329cbce6472e3951ca0e9c73d38d9cb0e5274738c9cc0e5672139325f04be71d3901c78e3071638d1c44e287223809c5ce1a71238825904b270b3919c54e0e70e38525704ae70537f9c20e0671c3879bd4e0470037f1bf0df06f637c9bbcdca6f44a20944de66ed3739be8d966f037724b04966e13751b98de46eb36e9b90dc46e036f1b68da86d836d9b44d8e6d63679b48da06ce3831ba4d5e6cc3649b54d7e6ca3641ba0dae6b536324104826c335b9af4d848ec11d9ac4d806be3861b8cd226ba35b1ac8d606b83599aa4d686a73609a6cd5c6ac35523904726ab3529aa0d486a234e233046669934f9a54d1669a34c1a58d2469e34b9a24d2068e35019acd1468645a08b4d0e6933389a08d0868d3399a00cfc67b33a99bcd0267733e19e8d4c68f33099e0cec67434419f4cce67233819b911822333499b0cd4668336997cccc66032e998ccb265e33118dccb887410e995ccb465832b1950ca46503261938c9665132198d4c946463241914c7663132018f8c8463f31c98b4c9e62931e18e8c7063231298c0c5c62c31518a0c4c624416082cc4262730c9880c4461d30998d8c0261e3199814c3861a4120824c366153079860c2c5ed3091840c1c5ff2fa9824c1860a3041818c046002ff182cbd25fa2fc1fd03fa5f72fe97bcbec5f22fa17c4c065dd2f817acc085f92f197b8bd45e82f09798bc87dc0fb9794bbe5e22ef1f303e65d92ee1768bb05d62e71780b625d02e3974cb8a5cc2e9175cb7a5ca2e31710b845c03d607acb825bb2e6970cb725be2dd1e703ce5b52dc16d8b685b02d716c8b5e5a92db9684b585aa2d41698b485c82ac968cb4059e3be077cb3a5972cd1660b205a22c6966cb4a5832ca1644b0e57d2c61628b1c58b2c29620b0c5802ba9658b1256f2be15e8e981d32bc95ccafe5712b195e0e781cf2b695d8ae47340e6959cb045532b815b8ad255f2b515a0acc5922bd9534ac85623920724ab655e2ae1568aac56029a9550afc56b2a29560aaa54f2a91528a9856129f9540a965412a31508e081c12a19524a6653e2a7151ca7254029e94dca786ec0dd94c4a5653a29c14d8db81b729294d0a6054829d9484a5c52a29314c8a5a5232941474a4852228c9478d881b12899470a345182891af035e50d2881438a404f728b143ca0a514276941ca3e4f92861420a0c50228014289be4fc28214049e64e527d13f89f64f527c13d8d281a527793c89e04ee2741a303464e927193b09ce4e226e93809bc4d6273136c9e24c326d135c9a24d426913609a64c925d93409946640cc932c98a4ea26c92dc9904c6262133894a4c226012f89784b825b12d09646440c892cc95a4bf25a92ac9604ae25618d031a4a725512a094c4a225d12bc9324a425c91ec94049e24d928492e48d24e125893049124f9214924490247185030a48f244923091448824312548e648424112008fc479237920c8ea47c2fe05fc8fa47723d11d893448723091d08e44702f605ec8e246b23711a88d046623c11b48ae462232916c8c045e2ea05d48be45922991708b4458229112c8ce43922816f02de44d22b10c489c44c2239128890446220114486e44421d90f887444221e90cc87044121590d8b3816721a90bc86443021710b08544262c2058484642920f90908445740ae905c840428210904c83441820b105082456c0ad904483a40320810388163f920290308144151f790088004062008fdc7fc41e2068fac7f83fa1fc0fd8a881511f990207ba3f41f90fc07dc3ea1f38fb47c63d91f40f987c83e2296052c7c23ff1e08f807b43d61ee0fa47a63de1ea8f6c79a3bf1ea0f3c7a43d01e70f207983c91e18f6075e3c61df0f2878a3bb1e00ef47743b827a04f476e3b11db13902723ab1da0ec87604dc09b8e9473e3ae1d50f0876a39b1d40e9875839d1d10e8073c39a26604cc7323931cc0e4872c3851d38e447383951d18df472038d1c50e2070438e1c48dfc7083871bc8e0070c3651bd8df86ec37a1ba8e046ce37424a04946de3721b58d846e036e1b60da46f03531b50da06c43641c18d246cc3631ae8d806bc3581ae0d5c6b434f1ab11b02363511aa0d408c81191a58d1469c34a1a90d346863481a3115022a33f1a10d0067c33c19d0ce066c43c0878cb467232f19a0cc886810d1938ccc68231f1980cb062e3251950ca06443241908c6c6403441988c2c63c31a1970c8c61a31820e041c62a3121878c2462030e18b0c4460e32618c8bfc61830a1840c188081011818c005fc2fa17e8bcc5d22f817b0fb01f62f117b8b846042fb1768bd05e42f01750b985dc2eb1728b885d02c91700b785b82d916f8b445862d81e203c45a62d616d0b545c82bf1690ef01de2cd1638b4059c2ec16d8ae45942c81630b105842c01658ac457c3a40748aec5822b71568af05742b615c0a6c5642b01ca039455e2b51538ab87180e31548ab05502a31530a905442a014c8a3c53c37c06f8a7453429814b0a485202aa14f8a245282911458a3851428814b89d450c28414109fc50a27b1388a004fc27c13d09e04e434c06989e44e626d13b09bc4fa26313809b84d0266135099c4c225b13209884d824d1300c7018e25512f09684ac314062893c4b025d12389484a024e12488d44a62451260928490304060890c48c24217e02fc47a24011f08e046c232122089c47423711488c0454234118889445623f10888a047822f10a88885a80b510f88b841e22010f089844221710e08684302cc0598864426216109083842821b102884041a2030fc88205680ad10388044082021000a7014e1f510507b43fc1fa10307fc3e21f80fb07d03e01f20f787ec3c21ee146028c3d21ec0f407983c41de0f507943b61e00ee878c3aa1dc0ed07604e809d0eb872c3a21d612e025c38a1d40e907403c81d90e187383941c612a025437e1c80da873038e1bd0e1070037c1ba0dc06f03721ab0ce86c836c1b30d486b83601a70d506a034c22c045868435a1970d1089011219b0d2067c33419e0c3866032c1920ca862c32018e106020c3121830c606283101a00c985e430c1820c005f83f807f0be863c2d217c0bb86042e617a0bc05d82e01740b885ac2dc16c0b505c82da1630b405982c415f0b2855c29215e0a785642b815a0ac07100e21530a685582a41b4036851c2a014e0a405182881600aa84fc294145095850835806b0a084ec28019c03384d427c13a0ca019425e12909c04d82621270aa050c24213209804b830806109184b025412809a04b423e126091047824011d08b84682301160b20164216114089044020c10e084844c1fa108082844420610a07b84101fe10208003f829805307c83cc1f80f809e013c1da0f607903e81ea0eb07803a01cc0ee06e83a81ce0d107203881bc124024836c1c20d706683701b411c023835419e0d806b03801b20cb069034019c0ca086010c1920cc05d83181880c206402e417c0c005e82e81700f401e82dc1860a905b02d01640b007600ec1620ab05702981540af05082a014a0a204f035006a09f04c824c138098050026c12209604902f005e08d043824011c0ac0158204114088043026811e079042020011808503b81f80f40a401481ec0ea08203e81cc0f007604a00940de07203801b80d806a033018c0d205f02a81900d005b03101f003e05d03001780e801d02b81440b405602c01340a8052028012c09c04a024017002e045021010007c04602080dc07803a026004c07203f01880e008801101980d806402d01800b806800d01380a804c02c0058084036024011008005002300c807803401800b007000e015009004001c014002803c0120030060028010006
+private def hintAt (n : ℕ) := (evenHints >>> (13*(n-4))) % 8192
+
+private def evenVerify (cap : ℕ) : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+  | 0, _, _, _, _ => true
+  | count+1, n, h, free, older =>
+    let shared := headMask cap h
+    let candidates := free &&& older &&& shared
+    let v := hintAt n
+    decide (0 < v ∧ v ≤ cap) &&
+      decide (candidates % (single (v+1)) = single v) &&
+      decide (2 ∣ n → n ≤ cap ∧ free.testBit n = false) &&
+      evenVerify cap count (n+1) v (free ^^^ (single v)) (older ||| shared)
+
+private theorem evenVerify_sound {cap count k h free older : ℕ}
+    (head : (terms k).headD 0 = h) (positive : 0 < h)
+    (fresh : ∀ i ≤ cap, free.testBit i = true ↔ 0 < i ∧ i ∉ terms k)
+    (old : ∀ i ≤ cap, older.testBit i = true ↔ ∃ x ∈ (terms k).tail, 1 < i.gcd x)
+    (checked : evenVerify cap count (k+4) h free older = true) :
+    ∀ n, k+4 ≤ n → n < k+4+count → 2 ∣ n → n ∈ terms (n-4) := by
+  induction count generalizing k h free older with
+  | zero => omega
+  | succ count ih =>
+    let shared := headMask cap h
+    let z := free &&& older &&& shared
+    let v := hintAt (k+4)
+    change (((decide (0 < v ∧ v ≤ cap) && decide (z % single (v+1) = single v)) &&
+      decide (2 ∣ k+4 → k+4 ≤ cap ∧ free.testBit (k+4) = false)) &&
+      evenVerify cap count (k+4+1) v (free ^^^ single v) (older ||| shared)) = true at checked
+    simp only [Bool.and_eq_true,decide_eq_true_eq,single_eq] at checked
+    obtain ⟨⟨⟨⟨hv,hcap⟩,bits⟩,fixed⟩,rest⟩ := checked
+    let s : Set ℕ := {i | 0 < i ∧ i ∉ terms k ∧ 1 < i.gcd ((terms k).headD 0) ∧
+      ∃ x ∈ (terms k).tail, 1 < i.gcd x}
+    have spec (i : ℕ) (hi : i ≤ cap) : z.testBit i = true ↔ i ∈ s := by
+      simp only [z,shared,Nat.testBit_and,Bool.and_eq_true,fresh i hi,old i hi,
+        head_bit positive hi,Set.mem_ofPred_eq,s,head]
+      tauto
+    have member : v ∈ s := (spec v hcap).1 ((checked_bits bits le_rfl).2 rfl)
+    have exactNext : next (terms k) = v := by
+      change sInf s = v
+      apply le_antisymm (Nat.sInf_le member)
+      by_contra! low
+      have actual := (spec (sInf s) (low.le.trans hcap)).2 (Nat.sInf_mem ⟨v,member⟩)
+      exact low.ne ((checked_bits bits low.le).1 actual)
+    have step : terms (k+1) = v :: terms k := by rw [terms,exactNext]
+    have later := ih (k := k+1) (h := v) (free := free ^^^ 2^v) (older := older ||| shared)
+      (by simp [step]) hv
+      (by
+        intro i hi
+        by_cases eq : v = i
+        · subst i
+          have unused := (fresh v hcap).2 ⟨hv,member.2.1⟩
+          simp [step,Nat.testBit_xor,unused]
+        · simp [step,Nat.testBit_xor,eq,Ne.symm eq,fresh i hi])
+      (by
+        intro i hi
+        have split : (∃ x ∈ terms k, 1 < i.gcd x) ↔
+            (∃ x ∈ (terms k).tail, 1 < i.gcd x) ∨ 1 < i.gcd ((terms k).headD 0) := by
+          cases k <;> simp [terms,or_comm,or_assoc]
+        simp only [step,List.tail_cons,Nat.testBit_or,Bool.or_eq_true,old i hi,shared,
+          head_bit positive hi,split,head])
+      rest
+    intro n hn upper
+    rcases eq_or_lt_of_le hn with eq | lt
+    · subst n
+      intro even
+      obtain ⟨bound,off⟩ := fixed even
+      rw [Nat.add_sub_cancel]
+      by_contra miss
+      have bit := (fresh (k+4) bound).2 ⟨by omega,miss⟩
+      simp [bit] at off
+    · exact later n (by omega) (by omega)
+
+def evenCheck (cap count : ℕ) := evenVerify cap count 4 4 (unusedSeed cap) (headMask cap 2)
+
+theorem certified_even {cap count : ℕ} (checked : evenCheck cap count = true)
+    {n : ℕ} (hn : 4 ≤ n) (bound : n ≤ count+3) :
+    2 ∣ n → n ∈ terms (n-4) := by
+  have seedFree (i : ℕ) (hi : i ≤ cap) : (unusedSeed cap).testBit i = true ↔
+      0 < i ∧ i ∉ terms 0 := by
+    have bit : (23 : ℕ).testBit i = true ↔ i=0 ∨ i=1 ∨ i=2 ∨ i=4 := by
+      rw [show (23:ℕ) = 2^0 ||| 2^1 ||| 2^2 ||| 2^4 by decide]
+      simp only [Nat.testBit_or,Bool.or_eq_true,Nat.testBit_two_pow,decide_eq_true_eq]
+      omega
+    by_cases on : (23 : ℕ).testBit i = true
+    · have := bit.1 on
+      simp [unusedSeed,single_eq,Nat.testBit_xor,on,show i < cap+1 by omega,terms]
+      omega
+    · have off : (23 : ℕ).testBit i = false := Bool.eq_false_iff.2 on
+      have nope := mt bit.mpr on
+      have pos : 0 < i := by omega
+      have missing : i ∉ terms 0 := by
+        change i ∉ [4,2,1]
+        simp only [List.mem_cons,List.not_mem_nil,or_false]
+        omega
+      simp [unusedSeed,single_eq,Nat.testBit_xor,off,show i < cap+1 by omega,pos,missing]
+  have seedOld (i : ℕ) (hi : i ≤ cap) : (headMask cap 2).testBit i = true ↔
+      ∃ x ∈ (terms 0).tail, 1 < i.gcd x := by
+    simp [head_bit (by decide : 0 < 2) hi,terms]
+  have outcome := evenVerify_sound (k := 0) rfl (by decide : 0 < 4) seedFree seedOld checked
+  exact outcome n (by omega) (by omega)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 8000000 in
+private theorem checkedEvens : evenCheck 7156 4997 = true := by decide +kernel
+
+theorem even_through_5000 {n : ℕ} (hn : 4 ≤ n) (le : n ≤ 5000) (even : 2 ∣ n) :
+    n ∈ terms (n-4) := certified_even checkedEvens hn le even
+end ShannonPrefix
+
+namespace ShannonCrossings
+open OMA.S_oeis_a384275
+
+/-- The threshold is chosen so that when a selected value has a controller
+above it, no other prime above the threshold can divide that value. -/
+private def cutoff (X : ℕ) := X.sqrt + 2*(X.sqrt.primeCounting+2)
+private def chargeCap (X : ℕ) :=
+  1 + Nat.log 5 (X/6 + (X.sqrt.primeCounting+2))
+
+private def eligibleFactors (X h : ℕ) := h.primeFactors.filter (fun q =>
+  q ≠ 2 ∧ h ≤ X + 2*q*(X.sqrt.primeCounting+2))
+private def plain (h : ℕ) : Prop := ¬ ∃ s : ℕ, s.Prime ∧ h = 4*s
+
+private theorem boundsAt {X : ℕ} (start : 2400 < X) :
+    4*cutoff X ≤ X ∧ X/3 + 2*X.sqrt.primeCounting + 2 < X := by
+  have sq := Nat.sqrt_le X
+  have pi := pi_half X.sqrt
+  have hs : 8*X.sqrt+24 ≤ X := by
+    by_cases h : X.sqrt ≤ 16
+    · omega
+    · nlinarith
+  unfold cutoff
+  omega
+
+private theorem unique_big {X r q y : ℕ} (rp : r.Prime) (qp : q.Prime)
+    (rb : cutoff X < r) (qb : cutoff X < q)
+    (ry : r ∣ y) (qy : q ∣ y) (pos : 0 < y)
+    (height : y ≤ X + 2*r*(X.sqrt.primeCounting+2)) : r=q := by
+  by_contra diff
+  have dvd := ((Nat.coprime_primes rp qp).mpr diff).mul_dvd_of_dvd_of_dvd ry qy
+  have le := Nat.le_of_dvd pos dvd
+  have sr : X.sqrt+1 ≤ r := by unfold cutoff at rb; omega
+  have large : X.sqrt+1+2*(X.sqrt.primeCounting+2) ≤ q := by unfold cutoff at qb; omega
+  have mul := Nat.mul_le_mul_left r large
+  have sq := Nat.lt_succ_sqrt X
+  have sub := Nat.mul_le_mul_right (X.sqrt+1) sr
+  nlinarith
+
+private theorem exceptional_factor {q h : ℕ} (qp : q.Prime) (odd : q ≠ 2)
+    (div : q ∣ h) (exc : ¬ plain h) : h = 4*q := by
+  classical
+  obtain ⟨s,sp,eq⟩ := not_not.mp exc
+  rw [eq] at div
+  rcases qp.dvd_mul.mp div with d | d
+  · have two := (qp.dvd_mul.mp (show q ∣ 2*2 from d)).elim id id
+    exact False.elim (odd ((Nat.prime_dvd_prime_iff_eq qp Nat.prime_two).mp two))
+  · rw [(Nat.prime_dvd_prime_iff_eq qp sp).mp d,eq]
+
+private theorem three_then_prime {k q : ℕ} (qp : q.Prime) (big : 5 ≤ q)
+    (head : value k = 3*q) : value (k+1) = q := by
+  obtain ⟨m,_,s⟩ := previous_second_by (i:=k) qp big (by rw [head]; exact dvd_mul_left q 3) (by omega)
+  have pat := second_prime_pattern m q qp big s
+  have eq := value_injective (head.trans pat.1.symm)
+  rw [eq]
+  exact pat.2.1
+
+/-- If q is the smallest eligible odd prime, all the other eligible
+factors are at least 5. Their product times 2q divides h. The height
+estimate for q itself bounds the product by X/6 + π(√X) + 2. -/
+private theorem factor_budget {h X : ℕ} (hp : 0 < h) (ev : 2 ∣ h) :
+    (eligibleFactors X h).card ≤ chargeCap X := by
+  let F := eligibleFactors X h
+  by_cases empty : F.Nonempty
+  · let q := F.min' empty
+    have mem : q ∈ F := Finset.min'_mem F empty
+    obtain ⟨fq,ne,height⟩ := Finset.mem_filter.mp mem
+    have qp := Nat.prime_of_mem_primeFactors fq
+    have q3 : 3 ≤ q := by have := qp.two_le; omega
+    let R := F.erase q
+    have fac : 5^R.card ≤ ∏ i ∈ R, i := by
+      rw [← Finset.prod_const]
+      apply Finset.prod_le_prod' 
+      intro i hi
+      obtain ⟨diff,fi⟩ := Finset.mem_erase.mp hi
+      have low : q ≤ i := Finset.min'_le F i fi
+      obtain ⟨pi,ine,_⟩ := Finset.mem_filter.mp fi
+      have odd := (Nat.prime_of_mem_primeFactors pi).eq_two_or_odd.resolve_left ine
+      omega
+    have sub : insert 2 F ⊆ h.primeFactors := by
+      intro i hi
+      rcases Finset.mem_insert.mp hi with rfl | mem'
+      · exact Nat.mem_primeFactors.mpr ⟨Nat.prime_two, ev, hp.ne'⟩
+      · exact (Finset.mem_filter.mp mem').1
+    have cmp : (∏ i ∈ insert 2 F, i) ≤ h :=
+      (Finset.prod_le_prod_of_subset_of_one_le' sub (fun i hi _ =>
+        (Nat.prime_of_mem_primeFactors hi).one_lt.le)).trans
+          (Nat.le_of_dvd hp (Nat.prod_primeFactors_dvd h))
+    have no2 : 2 ∉ F := fun h2 => (Finset.mem_filter.mp h2).2.1 rfl
+    rw [Finset.prod_insert no2,← Finset.mul_prod_erase F (fun i => i) mem] at cmp
+    have product : 2*q*5^R.card ≤ h := by
+      rw [mul_assoc]
+      exact (Nat.mul_le_mul_left 2 (Nat.mul_le_mul_left q fac)).trans cmp
+    have limit : 5^R.card ≤ X/6 + (X.sqrt.primeCounting+2) := by
+      by_contra! bad
+      have step := Nat.mul_le_mul_left (2*q)
+        (show X/6+1+(X.sqrt.primeCounting+2) ≤ 5^R.card by omega)
+      have low := Nat.mul_le_mul_right (X/6+1) (show 6 ≤ 2*q by omega)
+      rw [Nat.mul_add] at step
+      omega
+    have log := Nat.le_log_of_pow_le (by decide : 1 < 5) limit
+    have size : R.card = F.card-1 := Finset.card_erase_of_mem mem
+    change F.card ≤ _
+    unfold chargeCap
+    omega
+  · change F.card ≤ _
+    rw [Finset.not_nonempty_iff_eq_empty.mp empty,Finset.card_empty]
+    omega
+
+private theorem first_above {X y q : ℕ} (qp : q.Prime) (div : q ∣ y)
+    (hi : X < y) (near : y-q ≤ X) : (X/q+1)*q = y := by
+  obtain ⟨n,hn⟩ := div
+  rw [Nat.mul_comm] at hn
+  have a : X/q < n := (Nat.div_lt_iff_lt_mul qp.pos).mpr (by omega)
+  have b : n-1 ≤ X/q := (Nat.le_div_iff_mul_le qp.pos).mpr (by rw [Nat.sub_mul,one_mul]; omega)
+  rw [show X/q+1=n by omega,hn]
+
+private noncomputable def pool (X t : ℕ) : Finset ℕ := by
+  classical
+  exact ((cutoff X).primesLE.image (fun q => (X/q+1)*q)) ∪
+    (((Finset.range (t+1)).filter (fun k => (X < value k ∧ 2 ∣ value k) ∧ plain (value k))).biUnion
+      (fun k => (eligibleFactors X (value k)).image (fun q => value k + q)))
+
+private theorem pool_card {X t : ℕ} (start : 2400 < X) (evenX : 2 ∣ X)
+    (missing : X ∉ terms t) :
+    (pool X t).card ≤ (cutoff X).primeCounting + X.sqrt.primeCounting * chargeCap X := by
+  classical
+  have small := selected_evens (X:=X) (t:=t) (by omega) evenX missing plain ∅ (by
+    intro k _ prime above sel
+    exact False.elim (sel ⟨value k,prime,(prime_crossing_step (by omega) prime above).2⟩))
+  rw [Finset.card_empty,Nat.add_zero] at small
+  unfold pool
+  apply (Finset.card_union_le _ _).trans
+  refine Nat.add_le_add (Finset.card_image_le.trans (le_of_eq (Nat.primesLE_card_eq_primeCounting _))) ?_
+  apply le_trans _ (Nat.mul_le_mul_right _ small)
+  apply Finset.card_biUnion_le_card_mul
+  intro k hk
+  obtain ⟨_,⟨hi,ev⟩,_⟩ := Finset.mem_filter.mp hk
+  exact Finset.card_image_le.trans (factor_budget (by omega) ev)
+
+/-- Every odd choice not charged to the pool has a large controller.
+The preceding multiple is either low or exactly four times that prime. -/
+private theorem outside {X t k q : ℕ} (start : 2400 < X) (kt : k ≤ t)
+    (hi : X < value (k+1)) (odd : ¬2 ∣ value (k+1))
+    (out : value (k+1) ∉ pool X t)
+    (qp : q.Prime) (ne : q ≠ 2) (div : q ∣ value (k+1))
+    (height : value (k+1) ≤ X + 2*q*(X.sqrt.primeCounting+2))
+    (used : ∀ z, 0 < z → z < value (k+1) → q ∣ z → z ∈ terms k) :
+    cutoff X < q ∧ (value (k+1)-q ≤ X ∨ value (k+1) = 5*q) := by
+  classical
+  obtain ⟨sm,lt⟩ := boundsAt start
+  have pos := qp.pos
+  have parity := qp.eq_two_or_odd.resolve_left ne
+  by_cases near : value (k+1)-q ≤ X
+  · refine ⟨lt_of_not_ge (fun low => out ?_),Or.inl near⟩
+    unfold pool
+    exact Finset.mem_union_left _ (Finset.mem_image.mpr
+      ⟨q,Nat.mem_primesLE.mpr ⟨low,qp⟩,first_above qp div hi near⟩)
+  have fac := Nat.dvd_sub div (dvd_refl q)
+  have appeared := used _ (by omega) (by omega) fac
+  have exc : ¬plain (value (k+1)-q) := by
+    intro ok
+    rcases mem_terms.mp appeared with (one | two) | ⟨j,jk,eq⟩
+    · omega
+    · omega
+    · apply out
+      unfold pool
+      apply Finset.mem_union_right
+      refine Finset.mem_biUnion.mpr ⟨j,Finset.mem_filter.mpr
+        ⟨Finset.mem_range.mpr (by omega),⟨by omega,by omega⟩,eq ▸ ok⟩,?_⟩
+      exact Finset.mem_image.mpr ⟨q,Finset.mem_filter.mpr ⟨Nat.mem_primeFactors.mpr ⟨qp,eq ▸ fac,by omega⟩,ne,by omega⟩,by omega⟩
+  have := exceptional_factor qp ne fac exc
+  omega
+
+/-- Two successive high odd values outside the pool are impossible.
+Their large controlling primes would coincide. Then the second value
+is 5q, forcing the first to be 3q, whose successor must instead be q. -/
+private theorem no_pair {X t k : ℕ} (start : 2400 < X) (evenX : 2 ∣ X)
+    (missing : X ∉ terms t) (kt : k+1 ≤ t)
+    (hi : X < value (k+1)) (odd : ¬2 ∣ value (k+1)) (out : value (k+1) ∉ pool X t)
+    (hi' : X < value (k+1+1)) (odd' : ¬2 ∣ value (k+1+1)) (out' : value (k+1+1) ∉ pool X t) :
+    False := by
+  obtain ⟨r,rp,rne,rd,_,rb,rh,ru⟩ :=
+    high_choice (k:=k) (by omega) (by omega) evenX missing hi
+  obtain ⟨q,qp,qne,qd,qw,qb,qh,qu⟩ :=
+    high_choice kt (by omega) evenX missing hi'
+  have large := (outside start (by omega : k ≤ t) hi odd out rp rne rd rh ru).1
+  obtain ⟨big,caseY⟩ := outside start kt hi' odd' out' qp qne qd qh qu
+  have eq := unique_big rp qp large big rd qw (by omega) rh
+  subst r
+  have strict : value (k+1) < value (k+1+1) := by
+    rcases lt_trichotomy (value (k+1)) (value (k+1+1)) with lt | e | gt
+    · exact lt
+    · have := value_injective e; omega
+    · exact False.elim ((step (k+1)).1 (terms_mono (Nat.le_succ k) (ru (value (k+1+1)) (by omega) gt qd)))
+  have gap := Nat.le_of_dvd (Nat.sub_pos_of_lt strict) (Nat.dvd_sub qd qw)
+  have qsmall := (boundsAt start).2
+  have five : value (k+1+1) = 5*q := by omega
+  have three : value (k+1) = 3*q := by
+    obtain ⟨d,hd⟩ := qw
+    have l : 1 < d := Nat.lt_of_mul_lt_mul_left
+      (show q*1 < q*d by rw [mul_one,← hd]; omega)
+    have u : d ≤ 4 := Nat.le_of_mul_le_mul_left
+      (show q*d ≤ q*4 by rw [← hd,Nat.mul_comm q 4]; omega) qp.pos
+    interval_cases d <;> simp only [Nat.mul_comm q] at hd <;> omega
+  have q5 : 5 ≤ q := by unfold cutoff at big; omega
+  have := three_then_prime qp q5 three
+  omega
+
+/-- Inject the indices not counted in the pool into the union of
+composite upcrossings and high odd indices counted in the pool. -/
+theorem odd_bound {X t : ℕ} (start : 2400 < X) (evenX : 2 ∣ X)
+    (missing : X ∉ terms t) :
+    ((Finset.range (t+1)).filter (fun k => X < value k ∧ ¬2 ∣ value k)).card ≤
+      2*((cutoff X).primeCounting + X.sqrt.primeCounting * chargeCap X) +
+      X.sqrt.primeCounting := by
+  classical
+  let odds := (Finset.range (t+1)).filter (fun k => X < value k ∧ ¬2 ∣ value k)
+  let inside := odds.filter (fun k => value k ∈ pool X t)
+  let rest := odds.filter (fun k => value k ∉ pool X t)
+  let up := (Finset.range t).filter (fun k => value k ≤ X ∧ X < value (k+1) ∧ ¬(value k).Prime)
+  have split : inside.card + rest.card = odds.card := Finset.card_filter_add_card_filter_not _
+  have first : inside.card ≤ (pool X t).card := by
+    apply Finset.card_le_card_of_injOn value
+    · exact fun _ h => (Finset.mem_filter.mp h).2
+    · exact fun _ _ _ _ eq => value_injective eq
+  have upper := pool_card start evenX missing
+  have budget : up.card ≤ X.sqrt.primeCounting :=
+    composite_crossing_bound X up (fun _ h => (Finset.mem_filter.mp h).2)
+  have nz {k : ℕ} (mem : k ∈ rest) : 0 < k := by
+    have hi := (Finset.mem_filter.mp (Finset.mem_filter.mp mem).1).2.1
+    by_contra! le
+    rw [show k = 0 by omega,value_zero] at hi
+    omega
+  have charge : rest.card ≤ (up ∪ inside).card := by
+    apply Finset.card_le_card_of_injOn (fun i : ℕ => i-1)
+    · intro i mem
+      cases i with
+      | zero => exact False.elim (Nat.lt_irrefl 0 (nz mem))
+      | succ k =>
+        change k ∈ up ∪ inside
+        obtain ⟨member,out⟩ := Finset.mem_filter.mp mem
+        obtain ⟨idx,hi,odd⟩ := Finset.mem_filter.mp member
+        have kt := Finset.mem_range.mp idx
+        by_cases low : value k ≤ X
+        · apply Finset.mem_union_left
+          refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega),low,hi,?_⟩
+          intro prime
+          have := (prime_crossing_step (by omega) prime hi).2
+          omega
+        have oddPrev : ¬2 ∣ value k := fun ev => (not_lt_of_ge (high_even_returns
+          (by omega : 0 < X) evenX (fun h => missing (terms_mono (by omega : k ≤ t) h)) ev)) hi
+        apply Finset.mem_union_right
+        refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr
+          ⟨Finset.mem_range.mpr (by omega),by omega,oddPrev⟩,?_⟩
+        by_contra prev
+        cases k with
+        | zero => rw [value_zero] at low; omega
+        | succ j => exact no_pair start evenX missing (by omega : j+1 ≤ t) (lt_of_not_ge low) oddPrev prev hi odd out
+    · intro i hi j hj eq
+      have := nz hi
+      have := nz hj
+      dsimp at eq
+      omega
+  have u := Finset.card_union_le up inside
+  change odds.card ≤ _
+  omega
+
+
+/-- A purely numerical test, with no reference to the sequence, suffices
+to show that an even value has already appeared before its own index. -/
+theorem early_of_surplus {X : ℕ} (start : 2400 < X) (evenX : 2 ∣ X)
+    (surplus :
+      2*((cutoff X).primeCounting + X.sqrt.primeCounting * chargeCap X) +
+      2*X.sqrt.primeCounting +
+      ((X/3 + 2*X.sqrt.primeCounting + 2).primeCounting - (X/4).primeCounting) <
+      X.primeCounting - (X/3 + 2*X.sqrt.primeCounting + 2).primeCounting) :
+    X ∈ terms (X-4) := by
+  by_contra missing
+  have low := prefix_deficit (by omega) evenX missing
+  have ev := high_even_interval_bound (by omega) evenX missing
+  have od := odd_bound start evenX missing
+  let high := (Finset.range (X-4+1)).filter (fun k => X < value k)
+  have split := Finset.card_filter_add_card_filter_not (s := high) (fun k => 2 ∣ value k)
+  simp only [high,Finset.filter_filter] at split
+  omega
+
+end ShannonCrossings
+namespace ShannonCrossings
+open OMA.S_oeis_a384275
+
+private def testPrime (i : ℕ) : Bool :=
+  if i ≤ 128 then decide i.Prime else decide (i.Coprime (128 : ℕ).factorial)
+private theorem testPrime_iff {i : ℕ} (small : i ≤ 16384) : testPrime i = true ↔ i.Prime := by
+  unfold testPrime
+  split
+  · simp
+  · rename_i large
+    rw [decide_eq_true_eq]
+    refine ⟨fun cp => ?_,fun p => p.coprime_factorial_of_lt (by omega)⟩
+    by_contra np
+    have lt := (Nat.coprime_factorial_iff (by omega : i ≠ 1)).mp cp
+    have sq := Nat.minFac_sq_le_self (by omega : 0 < i) np
+    nlinarith
+
+private def runPi : ℕ → ℕ → ℕ
+  | 0, a => a
+  | i+1, a => runPi i (a + if testPrime i then 1 else 0)
+
+private theorem runPi_correct {n : ℕ} (small : n ≤ 16385) (a : ℕ) :
+    runPi n a = n.primeCounting' + a := by
+  induction n generalizing a with
+  | zero => simp [runPi,Nat.primeCounting']
+  | succ i ih =>
+    rw [runPi,ih (by omega)]
+    change Nat.count Nat.Prime i + _ = Nat.count Nat.Prime (i+1) + _
+    simp only [Nat.count_succ,testPrime_iff (by omega : i ≤ 16384)]
+    omega
+
+private def tabPi (i : ℕ) : ℕ := runPi (i+1) 0
+private theorem tabPi_correct {i : ℕ} (small : i ≤ 16384) :
+    tabPi i = i.primeCounting := by
+  unfold tabPi
+  rw [runPi_correct (by omega : i+1 ≤ 16385),Nat.add_zero]
+  rfl
+
+/-- Monotone endpoint bounds. Only the eight endpoints and their
+derived prime counts are needed, not a separate test at every X. -/
+private def blockOK (l u s a : ℕ) : Bool :=
+  let k := tabPi s
+  let d := s+2*(k+2)
+  let b := u/3+2*k+2
+  decide (l ≤ u ∧ u ≤ 16384 ∧ s ≤ 128 ∧ d ≤ 16384 ∧ b ≤ 16384 ∧
+    u < (s+1)*(s+1) ∧ u/6+(k+2) < 5^a ∧
+    2*(tabPi d + k*a) + 2*k + (tabPi b - tabPi (l/4)) < tabPi l - tabPi b)
+
+private theorem early_block {l u s a X : ℕ} (ok : blockOK l u s a = true)
+    (lo : l ≤ X) (hi : X ≤ u) (start : 2400 < X) (even : 2 ∣ X) :
+    X ∈ terms (X-4) := by
+  simp only [blockOK,decide_eq_true_eq] at ok
+  obtain ⟨_,um,sm,dm,bm,sq,log,gap⟩ := ok
+  rw [tabPi_correct dm,tabPi_correct bm,tabPi_correct (by omega : l/4 ≤ 16384),
+      tabPi_correct (by omega : l ≤ 16384),tabPi_correct (by omega : s ≤ 16384)] at gap
+  rw [tabPi_correct (by omega : s ≤ 16384)] at log
+  have sr : X.sqrt ≤ s := Nat.lt_succ_iff.mp (Nat.sqrt_lt.mpr (lt_of_le_of_lt hi sq))
+  have k := Nat.monotone_primeCounting sr
+  have d := Nat.monotone_primeCounting
+    (show cutoff X ≤ s+2*(s.primeCounting+2) by unfold cutoff; omega)
+  have b := Nat.monotone_primeCounting
+    (show X/3+2*X.sqrt.primeCounting+2 ≤ u/3+2*s.primeCounting+2 by omega)
+  have lc := Nat.monotone_primeCounting lo
+  have ll := Nat.monotone_primeCounting (show l/4 ≤ X/4 by omega)
+  have lim : chargeCap X ≤ a := by
+    have h := Nat.log_lt_of_lt_pow (b:=5) (x:=a)
+      (by omega : X/6+(X.sqrt.primeCounting+2) ≠ 0) (by omega)
+    unfold chargeCap
+    omega
+  have mul := Nat.mul_le_mul k lim
+  apply early_of_surplus start even
+  omega
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 8000000 in
+private theorem block0 : blockOK 5000 5336 73 5 = true := by decide +kernel
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 8000000 in
+private theorem block1 : blockOK 5337 5918 76 5 = true := by decide +kernel
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 8000000 in
+private theorem block2 : blockOK 5919 6752 82 5 = true := by decide +kernel
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 8000000 in
+private theorem block3 : blockOK 6753 7920 88 5 = true := by decide +kernel
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 8000000 in
+private theorem block4 : blockOK 7921 9746 98 5 = true := by decide +kernel
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 8000000 in
+private theorem block5 : blockOK 9747 12206 110 5 = true := by decide +kernel
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 8000000 in
+private theorem block6 : blockOK 12207 16128 126 5 = true := by decide +kernel
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 8000000 in
+private theorem block7 : blockOK 16129 16384 128 5 = true := by decide +kernel
+
+theorem early_medium {X : ℕ} (lo : 5000 ≤ X) (hi : X ≤ 16384) (even : 2 ∣ X) :
+    X ∈ terms (X-4) := by
+  by_cases h0 : X ≤ 5336
+  · exact early_block block0 (by omega) h0 (by omega) even
+  by_cases h1 : X ≤ 5918
+  · exact early_block block1 (by omega) h1 (by omega) even
+  by_cases h2 : X ≤ 6752
+  · exact early_block block2 (by omega) h2 (by omega) even
+  by_cases h3 : X ≤ 7920
+  · exact early_block block3 (by omega) h3 (by omega) even
+  by_cases h4 : X ≤ 9746
+  · exact early_block block4 (by omega) h4 (by omega) even
+  by_cases h5 : X ≤ 12206
+  · exact early_block block5 (by omega) h5 (by omega) even
+  by_cases h6 : X ≤ 16128
+  · exact early_block block6 (by omega) h6 (by omega) even
+  exact early_block block7 (by omega) hi (by omega) even
+
+end ShannonCrossings
+
 theorem OMA.solution : OMA.R_oeis_a384275_R1_H2_R1_H2_R1.H1 := by
   intro p X hp big divides fresh fixed
   have chosen : next (terms (X-4)) = X := by
@@ -1842,8 +2360,13 @@ theorem OMA.solution : OMA.R_oeis_a384275_R1_H2_R1_H2_R1.H1 := by
   have dbl := ShannonFixedPoints.first_multiple_is_double hp fresh
     (show p ∣ next (terms (X-4)) by rw [chosen]; exact divides)
   rw [chosen] at dbl
-  refine ⟨dbl, ?_, ShannonCrossings.fixed_even_requires_high_odds (by omega)
-    (by rw [dbl]; exact dvd_mul_right 2 p) fixed⟩
-  by_contra! small
-  have := (ShannonPrefix.fixed_through_2400 (by omega) small).mp fixed
-  omega
+  have ev : 2 ∣ X := by rw [dbl]; exact dvd_mul_right 2 p
+  have miss : X ∉ terms (X-4) := fun mem => fresh X mem divides
+  have large : 16384 < X := by
+    by_contra! small
+    by_cases low : X ≤ 5000
+    · exact miss (ShannonPrefix.even_through_5000 (by omega) low ev)
+    · exact miss (ShannonCrossings.early_medium (by omega) small ev)
+  refine ⟨dbl,large,?_⟩
+  intro surplus
+  exact miss (ShannonCrossings.early_of_surplus (by omega) ev surplus)
